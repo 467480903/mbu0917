@@ -20,6 +20,8 @@ from interaction_controller import InteractionController
 from joint_controller import JointController
 from pose_controller import PoseController
 from sync_controller import SyncController
+from tool_calibration_controller import ToolCalibrationController
+from tool_geometry import ToolGeometry
 
 
 class ServiceApplication:
@@ -133,11 +135,12 @@ class ServiceApplication:
         sync = SyncController(
             self.client, self.sync_response, self._path("datas"), self.sync_data)
         database.init()
+        tools = ToolCalibrationController(database, pose)
         sync.load_config()
         self.controllers = {
             "chassis": chassis, "joint": joint, "pose": pose,
             "ee": end_effector, "tts": interaction, "camera": camera,
-            "db": database, "sync": sync,
+            "db": database, "sync": sync, "tools": tools,
         }
 
     def _on_connect(self, client, userdata, flags, reason_code, properties=None):
@@ -170,6 +173,7 @@ class ServiceApplication:
             client.subscribe(topic, qos=2)
             print(f"[MQTT] 已订阅 {topic}")
         client.subscribe("/humanoid/camera/+/request", qos=1)
+        client.subscribe("/humanoid/tools/request", qos=1)
         self._publish_emergency_status()
         self.controllers["sync"].start_polling()
         self._start_status_publishers()
@@ -183,6 +187,12 @@ class ServiceApplication:
             print(f"[MQTT] 无法解析 {message.topic}: {exc}")
             return
         parts = message.topic.split("/")
+        if message.topic == '/humanoid/tools/request':
+            if not message.retain:
+                payload['_received_at'] = time.monotonic()
+                executor = self.io_executor if payload.get('cmd') == 'list' else self.motion_executor
+                executor.submit(self._handle_tools, payload)
+            return
         if len(parts) == 5 and parts[1:3] == ["humanoid", "camera"] and parts[4] == "request":
             if not message.retain:
                 self.io_executor.submit(self._handle_camera_channel, parts[3], payload)
@@ -224,6 +234,45 @@ class ServiceApplication:
             else self.io_executor
         )
         executor.submit(self._dispatch_safely, message.topic, payload)
+
+    def _handle_tools(self, payload):
+        response = {'cmd': payload.get('cmd'), 'time': payload.get('time'), 'success': False}
+        try:
+            tools = self.controllers['tools']
+            cmd, side, name = payload.get('cmd'), payload.get('side'), payload.get('name')
+            if cmd == 'list':
+                response.update(tools.list_frames())
+            elif cmd == 'capture':
+                response['sample'] = tools.capture(side)
+            elif cmd == 'save':
+                response['value'] = tools.save(name, side, payload.get('tokens'))
+            elif cmd == 'use':
+                tools.use(name, side)
+            elif cmd == 'delete':
+                tools.delete(name)
+            elif cmd == 'current':
+                response['pose'] = tools.current(side)
+            elif cmd == 'jog':
+                if self._emergency_pressed.is_set():
+                    raise ValueError('急停已按下，不允许运动')
+                # 点动不得积压后迟到执行；客户端失联/超时后需重新点击。
+                age = time.monotonic() - payload['_received_at']
+                if not 0 <= age <= 5:
+                    raise ValueError('点动请求排队超时，请重新点击')
+                offset = ToolGeometry.vector(payload.get('offset'), 3)
+                rotation = ToolGeometry.vector(payload.get('rotation'), 3)
+                if sum(float(v*v) for v in offset) > .020001**2 or sum(float(v*v) for v in rotation) > 5.0001**2:
+                    raise ValueError('点动每次最多 20 mm 或 5 度')
+                tool = tools.get_frame(name, side)
+                self._require_success(self.controllers['pose'].move_tool_relative(
+                    side, offset.tolist(), rotation.tolist(), tool,
+                    self._emergency_pressed.is_set), '工具点动')
+            else:
+                raise ValueError('未知工具坐标系命令')
+            response['success'] = True
+        except Exception as exc:
+            response['error'] = str(exc)
+        self._publish('/humanoid/tools/response', response)
 
     def _dispatch_safely(self, topic, payload):
         try:

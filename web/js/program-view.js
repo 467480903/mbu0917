@@ -90,7 +90,7 @@ export default {
         </div>
 
         <!-- 文件列表弹窗 -->
-        <div v-if="canManage && showFileList" class="save-overlay" @click.self="closeFileList">
+        <div v-if="canManage && showFileList" class="save-overlay">
             <div class="save-dialog save-dialog-files">
                 <h6 class="pv-dialog-title">程序文件</h6>
 
@@ -145,7 +145,7 @@ export default {
         </div>
 
         <!-- 新建文件弹窗 -->
-        <div v-if="canManage && showCreateDialog" class="save-overlay" @click.self="closeCreateDialog">
+        <div v-if="canManage && showCreateDialog" class="save-overlay">
             <div class="save-dialog save-dialog-create">
                 <h6 class="pv-dialog-title">新建程序文件</h6>
                 <label class="pv-create-label" for="pv-create-name">文件名</label>
@@ -173,7 +173,7 @@ export default {
         </div>
 
         <!-- 代码编辑弹窗 -->
-        <div v-if="canManage && showEditDialog" class="save-overlay" @click.self="cancelEdit">
+        <div v-if="canManage && showEditDialog" class="save-overlay">
             <div class="save-dialog save-dialog-edit">
                 <h6 class="pv-dialog-title">修改文件 — {{ editFileName }}</h6>
                 <textarea
@@ -194,7 +194,7 @@ export default {
             </div>
         </div>
         <!-- 确认弹窗 -->
-        <div v-if="confirmDialog.visible" class="save-overlay" @click.self="cancelConfirm">
+        <div v-if="confirmDialog.visible" class="save-overlay">
             <div class="save-dialog" style="width:360px;">
                 <h6 :style="{marginBottom:'16px', color: confirmDialog.type === 'run' ? '#00499d' : '#00499d'}">
                     {{ confirmDialog.title }}

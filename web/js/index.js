@@ -5,12 +5,13 @@ import { createApp } from 'vue';
 import { UrdfViewer } from './urdf-viewer.js';
 import { mqttClient } from './mqtt-client.js';
 import TeachJoints     from './teach-joints.js?v=20261108-access';
-import TeachCoords     from './teach-coords.js?v=20261108-access';
-import ProgramView     from './program-view.js?v=20261108-access';
+import TeachCoords     from './teach-coords.js?v=20261207-tools';
+import ProgramView     from './program-view.js?v=20261207-dialog';
 import MapView         from './map-view.js';
 import CameraView      from './camera-view.js?v=20261108-float';
 import DataJoints       from './data-joints.js?v=20261108-access';
 import DataCoords       from './data-coords.js?v=20261108-access';
+import DataTools        from './data-tools.js?v=20261207-sidebar';
 import DataMapPoints    from './data-map-points.js?v=20261108-access';
 import SynchroView      from './synchro.js';
 import ChassisControl  from './chassis-control.js?v=20261113-point-source';
@@ -50,6 +51,7 @@ const App = {
                     id: 'data', label: '数据', icon: 'data', children: [
                         { id: 'data_joints',     label: '关节', icon: 'joint' },
                         { id: 'data_coords',     label: '坐标', icon: 'crosshair' },
+                        { id: 'data_tools',      label: '工具坐标系', icon: 'crosshair' },
                         { id: 'data_map_points', label: '地图点位', icon: 'pin' },
                         { id: 'data_modbus',     label: '同步', icon: 'sync' },
                     ]
@@ -71,7 +73,7 @@ const App = {
             robotStatus: null   // 共享的机器人状态
         };
     },
-    components: { TeachJoints, TeachCoords, ProgramView, MapView, CameraView, DataJoints, DataCoords, DataMapPoints, SynchroView, ChassisControl },
+    components: { TeachJoints, TeachCoords, ProgramView, MapView, CameraView, DataJoints, DataCoords, DataTools, DataMapPoints, SynchroView, ChassisControl },
     provide() {
         return {
             getUrdfViewer: () => this.urdfViewer,
@@ -99,6 +101,7 @@ const App = {
                 'teach_coords': ['示教', '末端坐标'],
                 'data_joints': ['数据', '关节角度轴'],
                 'data_coords': ['数据', '坐标点位'],
+                'data_tools': ['数据', '工具坐标系'],
                 'data_map_points': ['数据', '地图点位'],
                 'data_modbus': ['数据', '同步'],
                 'map_scan': ['地图', '扫图建图'],
@@ -265,7 +268,7 @@ const App = {
             </div>
         </div>
 
-        <main id="content" :class="{ 'content-hidden': !currentMenu, 'content-fullscreen': currentMenu === 'map_chassis' || currentMenu === 'cam_capture' || currentMenu === 'data_joints' || currentMenu === 'data_coords' || currentMenu === 'data_map_points' || currentMenu === 'data_modbus' || currentMenu === 'program' || currentMenu === 'teach_joints' || currentMenu === 'teach_coords' }">
+        <main id="content" :class="{ 'content-hidden': !currentMenu, 'content-fullscreen': currentMenu === 'data_tools' || currentMenu === 'map_chassis' || currentMenu === 'cam_capture' || currentMenu === 'data_joints' || currentMenu === 'data_coords' || currentMenu === 'data_map_points' || currentMenu === 'data_modbus' || currentMenu === 'program' || currentMenu === 'teach_joints' || currentMenu === 'teach_coords' }">
             <teach-joints     :can-manage="isLoggedIn" v-if="currentMenu === 'teach_joints'"></teach-joints>
             <teach-coords     :can-manage="isLoggedIn" v-if="currentMenu === 'teach_coords'"></teach-coords>
             <program-view     :can-manage="isLoggedIn" ref="programView" v-if="currentMenu === 'program'"></program-view>
@@ -282,6 +285,7 @@ const App = {
 
             <!-- 数据 > 坐标 -->
             <data-coords      :can-manage="isLoggedIn" v-if="currentMenu === 'data_coords'"></data-coords>
+            <data-tools       :can-manage="isLoggedIn" v-if="currentMenu === 'data_tools'"></data-tools>
 
             <!-- 数据 > 地图点位（只操作 robot_data.db） -->
             <data-map-points  :can-manage="isLoggedIn" v-if="currentMenu === 'data_map_points'"></data-map-points>

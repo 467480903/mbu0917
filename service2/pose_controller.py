@@ -12,6 +12,7 @@ import json
 import math
 import time
 import threading
+from tool_geometry import ToolGeometry
 
 
 class PoseController:
@@ -363,11 +364,13 @@ class PoseController:
     
     # ── 运动执行（不嵌套，直接调用 GDK）────────────────────
     
-    def _send_trajectory(self, traj, group):
+    def _send_trajectory(self, traj, group, should_stop=None):
         """发送单臂轨迹"""
         dt = 1.0 / self.rate_hz
         
         for wp in traj:
+            if should_stop is not None and should_stop():
+                return False
             ep = self.agibot_gdk.EndEffectorPose()
             ep.life_time = self.lifetime
             ep.group = group
@@ -569,6 +572,24 @@ class PoseController:
             print(f"[位姿] {side}臂 {'完成' if success else '失败'}")
             return success
     
+    def move_tool_relative(self, side, offset, rotation, tool, should_stop=None):
+        """基座方向点动 TCP；旋转以 TCP 为中心，逐点反算成法兰轨迹。"""
+        with self._lock:
+            name = self.left_name if side == 'left' else self.right_name
+            start = ToolGeometry.tcp_pose(self._find_pose(name), tool)
+            target = {
+                'position': [p + d for p, d in zip(start['position'], offset)],
+                'orientation': self.quaternion_multiply(
+                    self.euler_to_quaternion(*rotation), start['orientation']),
+            }
+            count = self._n_steps(start['position'], target['position'],
+                                  start['orientation'], target['orientation'])
+            trajectory = [ToolGeometry.flange_pose(point, tool)
+                          for point in self._plan(start, target, max(2, count))]
+            group = (self.agibot_gdk.EndEffectorControlGroup.kLeftArm if side == 'left'
+                     else self.agibot_gdk.EndEffectorControlGroup.kRightArm)
+            return self._send_trajectory(trajectory, group, should_stop)
+
     def move_waist(self, offset, speed=None):
         """腰腿笛卡尔相对运动：offset=[前后X, 侧向Y, 上下Z]，单位米。"""
         with self._lock:

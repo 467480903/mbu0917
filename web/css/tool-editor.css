@@ -1,0 +1,55 @@
+/* 工具标定：沿用数据页的白色表格、蓝色边线和底部操作栏。 */
+.tool-editor-overlay { padding: 20px; }
+.tool-editor {
+    display: flex;
+    flex-direction: column;
+    width: min(1400px, 96vw);
+    height: min(600px, 88vh);
+    min-height: 0;
+    background: #fff;
+    border: 1px solid #00499d;
+    border-radius: 4px;
+    color: #303133;
+    overflow: hidden;
+    font-size: 14px;
+}
+.tool-editor-heading {
+    padding: 14px 18px;
+    border-bottom: 2px solid #00499d;
+    background: #f5f7fa;
+}
+.tool-editor-heading h3 { font-size: 16px; color: #00499d; margin: 0 0 6px; font-weight: 600; }
+.tool-editor-heading span { color: #606266; font-size: 13px; }
+.tool-editor-fields { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; padding: 12px 18px; }
+.tool-editor label { display: inline-flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.tool-editor input, .tool-editor select { height: 32px; border: 1px solid #d6deea; border-radius: 3px; padding: 4px 8px; color: #303133; background: #fff; }
+.tool-editor input:focus, .tool-editor select:focus { outline: 2px solid #00499d; outline-offset: 1px; }
+.tool-editor-fields span { font-size: 12px; color: #606266; }
+.tool-editor-body { display: flex; flex: 1; min-height: 0; overflow: auto; }
+.tool-editor-data { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.tool-editor-teach { flex: 0 0 260px; box-sizing: border-box; padding: 16px; border-left: 1px solid #00499d; background: #f5f7fa; overflow: auto; }
+.tool-editor-teach h4 { margin: 0 0 6px; font-size: 15px; color: #00499d; }
+.tool-editor-teach p { margin: 0 0 12px; font-size: 12px; color: #606266; }
+.tool-editor-teach label { display: flex; margin-bottom: 8px; }
+.tool-editor-teach input { width: 90px; }
+.tool-editor-axis { display: grid; grid-template-columns: 36px 1fr 1fr; align-items: center; gap: 8px; margin-top: 8px; color: #00499d; }
+.tool-editor .tool-editor-axis .nav-btn { min-width: 0; }
+.tool-editor-table { flex: 1; min-height: 80px; overflow: auto; }
+.tool-editor-table table { min-width: 760px; }
+.tool-editor-table td { font-family: monospace; }
+.tool-editor-footer { flex: none; border-top: 2px solid #00499d; padding: 10px 16px 14px; background: #f5f7fa; }
+.tool-editor-status { margin: 0 0 8px; font-size: 13px; color: #00499d; }
+.tool-editor-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.tool-editor-row { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tool-editor-row input { width: 80px; }
+.tool-editor .nav-btn { min-width: 86px; height: 34px; padding: 0 12px; border: 1px solid #00499d; color: #00499d; background: #fff; font-size: 13px; }
+.tool-editor .nav-btn:hover:not(:disabled), .tool-editor .nav-btn:active:not(:disabled), .tool-editor .tool-editor-primary { background: #00499d; color: #fff; }
+.tool-editor .nav-btn:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 800px), (max-height: 600px) {
+    .tool-editor-overlay { padding: 8px; }
+    .tool-editor { width: 98vw; height: 94vh; overflow: auto; }
+    .tool-editor-body { flex: none; min-height: 380px; }
+    .tool-editor-data { min-width: 280px; }
+    .tool-editor-teach { flex-basis: 230px; }
+    .tool-editor-fields { gap: 10px; }
+}

@@ -1,5 +1,60 @@
 # agiBot-G2 人形机器人控制系统
 
+## 工具坐标系标定（2026-12-07）
+
+网页「数据 → 工具坐标系」支持查询、新增、删除、使用。默认 `tool0`
+是左右手通用的法兰原点，六项偏移均为 0，不能删除或覆盖。
+新增弹窗选择机械臂，将工具尖端对准同一固定点，以四种不同手腕姿态分别
+点击「捕捉点 1–4」，再计算并保存。右侧提供 XYZ / RX RY RZ 法兰点动，
+这是实际运动，必须由现场人员操作。切换机械臂会清空四次采样。
+
+四姿态同点法只确定工具尖端相对法兰的 **XYZ 平移**，不确定工具方向；
+因此 `rx/ry/rz = 0`，工具轴与法兰轴同向，并非完整六自由度方向标定。
+服务端检查姿态可观测性、最大 3 mm 拟合 RMS 和最大 0.5 m 工具长度；
+四个采样来自服务端 GDK 真实法兰位姿，15 分钟有效，不接受客户端伪造采样。
+拟合残差只是采样一致性指标，不代表机器人的绝对定位精度。
+
+SQLite `tool_frames` 保存名称、机械臂、四个样本 JSON 和工具偏移 JSON；
+`active_tool_frames` 保存左右臂各自当前选中的工具，均位于
+`/data/g2_traditional/datas/robot_data.db`，使用原数据库锁及持久化流程。
+新增表不删除现有关节、姿态、地图点位数据。正在使用的工具须先切回 `tool0` 才能删除。
+
+「使用」仅切换工具，不产生运动。示教末端页的工具下拉框来自数据库，
+不再提供虚构的 lobj0/robj0 等选项。XYZ 点动方向为基座方向，RX/RY/RZ
+绕选中的 TCP 旋转，轨迹逐点换算回法兰后由现有 GDK 控制链执行。
+为保持已有姿态变量兼容，示教页数值显示、保存和 runtime2 既有接口仍采用法兰位姿；
+工具选择仅作用于新工具点动接口，不会隐式修改旧程序运动语义。
+
+协议：请求 `/humanoid/tools/request`，响应 `/humanoid/tools/response`；
+每个请求携带唯一 `time`，响应原样返回并含 `success/error`。
+
+| cmd | 参数 | 作用 |
+| --- | --- | --- |
+| list | 无 | 返回 items / active |
+| capture | side: left/right | 返回 sample（含 token、position 米、orientation xyzw） |
+| save | name, side, tokens: 四个 token | 求解并持久化，重名拒绝 |
+| use | name, side | 设置当前工具，不运动 |
+| delete | name | 删除非默认、未使用工具 |
+| current | side | 查询当前工具 TCP 位姿 |
+| jog | name, side, offset: [x,y,z], rotation: [rx,ry,rz] | 相对点动，米/度，每次最多20mm/5度 |
+
+点动检查急停，排队超过5秒拒绝，保留报文不执行。多台上位机不得同时控制机器人。
+网页超时不自动重发运动；应先确认机器人实际状态。
+
+离线独立测试（不导入 GDK，不连接机器人、不发送运动命令）：
+```bash
+cd /data/wxf/mbu0917
+python3 test/services2/test_tool_solve.py
+python3 test/services2/test_tool_reject.py
+python3 test/services2/test_tool_transform.py
+python3 test/services2/test_tool_database.py
+python3 test/services2/test_tool_capture.py
+python3 test/services2/test_tool_trajectory.py
+```
+仅查询的 MQTT 联调：启动 `g2.py` 后运行
+`python3 test/services2/test_tool_mqtt_list.py`。
+真实工具标定精度和点动需现场验收，不能用离线测试替代实机验证。
+
 ## 当前部署与运行数据（2026-12-07 更新）
 
 现行服务入口是 `service2/g2.py`，独立服务包括 `apriltag.py`、`llm.py`、

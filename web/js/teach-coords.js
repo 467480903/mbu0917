@@ -4,6 +4,7 @@
 // 右下角：保存末端位姿按钮
 
 import { mqttClient } from './mqtt-client.js';
+import { toolRequest } from './tool-api.js';
 
 export default {
     name: 'TeachCoords',
@@ -104,24 +105,21 @@ export default {
                 </button>
                 <div class="tc-frame-controls">
                     <div class="coord-sys-row">
-                        <label class="coord-sys-label">左手坐标系</label>
-                        <select v-model="leftFrame" class="coord-sys-select">
-                            <option value="base">base</option>
-                            <option value="ltool0">ltool0</option>
-                            <option value="lobj0">lobj0</option>
+                        <label class="coord-sys-label">左手工具</label>
+                        <select v-model="leftFrame" class="coord-sys-select" :disabled="toolBusy" @change="useTool('left')">
+                            <option v-for="tool in tools.filter(t => t.side === 'left' || t.side === 'both')" :value="tool.name">{{tool.name}}</option>
                         </select>
                     </div>
                     <div class="coord-sys-row">
-                        <label class="coord-sys-label">右手坐标系</label>
-                        <select v-model="rightFrame" class="coord-sys-select">
-                            <option value="base">base</option>
-                            <option value="rtool0">rtool0</option>
-                            <option value="robj0">robj0</option>
+                        <label class="coord-sys-label">右手工具</label>
+                        <select v-model="rightFrame" class="coord-sys-select" :disabled="toolBusy" @change="useTool('right')">
+                            <option v-for="tool in tools.filter(t => t.side === 'right' || t.side === 'both')" :value="tool.name">{{tool.name}}</option>
                         </select>
                     </div>
                 </div>
             </div>
             <div class="tc-info">
+                <span role="status">{{toolError || '基座方向点动所选 TCP；数值显示及保存仍为法兰位姿'}}</span>
                 <span class="tc-info-item">
                     <span class="tc-info-label">步长</span>
                     <input type="number" v-model.number="stepSize" step="0.01" min="0.001" class="tc-step-input">
@@ -178,8 +176,9 @@ export default {
             leftGripper: -0.75,
             rightGripper: -0.75,
             // 坐标系
-            leftFrame: 'base',
-            rightFrame: 'base',
+            leftFrame: 'tool0',
+            rightFrame: 'tool0',
+            tools: [], toolBusy: false, toolError: '', toolTimer: null,
             // 保存弹窗
             showSaveDialog: false,
             saveName: '',
@@ -199,21 +198,33 @@ export default {
             return ['x', 'y', 'z'].includes(axis) ? this.stepSize : this.rotStepSize;
         },
         step(side, axis, delta) {
-            this[side][axis] += delta;
-            // 发布 offset_move 命令
             this.publishOffset(side, axis, delta);
         },
         format(v) {
             return v.toFixed(3);
         },
         // 发布末端相对移动命令
-        publishOffset(side, axis, delta) {
-            const isTranslation = ['x', 'y', 'z'].includes(axis);
-            // 平移：米→毫米；旋转：弧度→度
-            const value = isTranslation ? delta * 1000 : delta * (180 / Math.PI);
-            const key = side === 'left' ? 'l' + axis : 'r' + axis;
-            const data = { [key]: value };
-            mqttClient.publishCommand('offset_move', data);
+        async publishOffset(side, axis, delta) {
+            if (this.toolBusy) return;
+            this.toolBusy = true; this.toolError = '';
+            const offset = [0, 0, 0], rotation = [0, 0, 0], index = this.axes.indexOf(axis);
+            (index < 3 ? offset : rotation)[index % 3] = index < 3 ? delta : delta * 180 / Math.PI;
+            try { await toolRequest('jog', { side, name: this[side + 'Frame'], offset, rotation }); }
+            catch (error) { this.toolError = error.message; }
+            finally { this.toolBusy = false; }
+        },
+        async refreshTools() {
+            if (this.toolBusy) return;
+            try {
+                const result = await toolRequest('list'); this.tools = result.items;
+                this.leftFrame = result.active.left; this.rightFrame = result.active.right;
+            } catch (error) { this.toolError = error.message; }
+        },
+        async useTool(side) {
+            this.toolBusy = true;
+            try { await toolRequest('use', { side, name: this[side + 'Frame'] }); this.toolError = ''; }
+            catch (error) { this.toolError = error.message; }
+            finally { this.toolBusy = false; await this.refreshTools(); }
         },
         // 腰腿平面运动：forward 对应基座 X，up 对应基座 Z，单位米。
         moveWaist(axis, delta) {
@@ -295,6 +306,8 @@ export default {
         }
     },
     mounted() {
+        this.refreshTools();
+        this.toolTimer = setInterval(() => this.refreshTools(), 5000);
         this._unwatch = this.$watch(
             () => this.getRobotStatus(),
             (newStatus) => {
@@ -304,6 +317,7 @@ export default {
         );
     },
     beforeUnmount() {
+        clearInterval(this.toolTimer);
         if (this._unwatch) this._unwatch();
     }
 };

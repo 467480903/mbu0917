@@ -86,6 +86,7 @@ class MqttClient {
         this.modbusDataCallbacks = [];
         this.emergencyStatusCallbacks = [];
         this.cameraChannelCallbacks = [];
+        this.toolCallbacks = [];
     }
 
     connect() {
@@ -104,6 +105,10 @@ class MqttClient {
         this.client.onMessageArrived = (message) => {
             try {
                 const data = JSON.parse(message.payloadString);
+                if (message.destinationName === '/humanoid/tools/response') {
+                    this.toolCallbacks.forEach(cb => cb(data));
+                    return;
+                }
                 if (/^\/humanoid\/camera\/[^/]+\/(frame|response)$/.test(message.destinationName)
                     || message.destinationName === '/humanoid/apriltag/response/'
                     || message.destinationName === '/humanoid/vision/llm/result') {
@@ -160,6 +165,7 @@ class MqttClient {
             onSuccess: () => {
                 console.log('[MQTT] 连接成功:', MQTT_BROKER + ':' + MQTT_PORT);
                 this.connected = true;
+                this.client.subscribe('/humanoid/tools/response', { qos: 1 });
                 this.client.subscribe(STATUS_TOPIC, { qos: 0 });
                 this.client.subscribe(CLOUD_TOPIC, { qos: 0 });
                 this.client.subscribe(CAMERAS_TOPIC, { qos: 0 });

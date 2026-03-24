@@ -13,7 +13,7 @@
 从项目根目录运行：
 
 ```bash
-PYTHONPATH=/data/wxf/mbu0917 python3 /data/g2_traditional_program/debug_demo.py
+PYTHONPATH=/data/wxf/mbu0917 python3 /data/g2_traditional/program/debug_demo.py
 ```
 
 示例：
@@ -101,7 +101,7 @@ python3 test/runtime2/test_12_tts.py
 
 ## 用户程序目录
 
-用户程序保存在 `/data/g2_traditional_program/`，与代码库分离。
+用户程序保存在 `/data/g2_traditional/program/`，与代码库分离。
 程序文件管理页面仅遍历该目录第一层的 `.py` 文件（扩展名不区分大小写），
 不显示隐藏文件、符号链接及以下框架文件：
 
@@ -120,7 +120,7 @@ python3 test/runtime2/test_12_tts.py
 左臂、右臂、单关节和地图点位运动。运行前需要先把文件顶部的变量名改成
 数据库中实际存在、且类型匹配的名称。
 
-新增用户程序时，直接把 `.py` 文件放入 `/data/g2_traditional_program/`。
+新增用户程序时，直接把 `.py` 文件放入 `/data/g2_traditional/program/`。
 网页的新建、读取、编辑、上传、下载、删除均访问此目录。`G2_PROGRAM_DIR`
 环境变量可覆盖目录；服务账号必须具备读写权限。框架和执行副本仍在 `runtime2/`，
 打开文件仍复制到 `runtime2/main.py`，第一行记录来源，不会自动执行。
@@ -128,7 +128,7 @@ python3 test/runtime2/test_12_tts.py
 独立命令行执行用户程序应设置上例中的 `PYTHONPATH`。
 迁移不修改用户代码；旧 `runtime/programs` 程序可能使用旧版 API，必须审查后再运行。
 依赖 `__file__` 定位的 JSON/图片路径也须确认：网页执行副本的 `__file__` 仍指向
-`runtime2/main.py`，建议程序资源使用 `/data/g2_traditional_program/` 绝对路径。
+`runtime2/main.py`，建议程序资源使用 `/data/g2_traditional/program/` 绝对路径。
 
 ## 用户程序管理与单步调试
 
@@ -199,7 +199,7 @@ python3 runtime2/run.py
 程序到达下一条 Python 语句时才会生效，也不会中断已经开始的单个动作。需要
 立即停止机器人运动时，必须使用网页急停或机器人实体急停，而不是“暂停”。
 
-调试示例迁移至 `/data/g2_traditional_program/debug_demo.py`。
+调试示例迁移至 `/data/g2_traditional/program/debug_demo.py`。
 旧 `web2` 独立测试页已移除，网页操作使用现行 `web` 的程序模块。
 不连接 MQTT、不执行用户程序的离线文件管理回归测试：
 

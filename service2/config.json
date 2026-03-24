@@ -43,8 +43,8 @@
     "done": "/humanoid/done/"
   },
   "paths": {
-    "datas": "datas",
-    "images": "images",
+    "datas": "/data/g2_traditional/datas",
+    "images": "/data/g2_traditional/images",
     "detect": "detect"
   }
 }

@@ -14,6 +14,9 @@ from PIL import Image, ImageDraw, ImageOps
 class LlmController:
     def __init__(self, project_dir=None):
         self.root = Path(project_dir or Path(__file__).resolve().parents[1]).resolve()
+        config = json.loads((self.root / "service2/config.json").read_text(encoding="utf-8"))
+        folder = Path(config.get("paths", {}).get("images", "/data/g2_traditional/images"))
+        self.image_root = (folder if folder.is_absolute() else self.root / folder).resolve()
 
     def _config(self):
         config = json.loads((self.root / "data/llm.json").read_text(encoding="utf-8"))
@@ -31,11 +34,11 @@ class LlmController:
     def _image_path(self, filename):
         path = Path(filename)
         if not path.is_absolute():
-            path = self.root / "images" / path
+            path = self.image_root / path
         path = path.resolve()
-        allowed = [(self.root / folder).resolve() for folder in ("images", "image")]
+        allowed = [self.image_root, (self.root / "image").resolve()]
         if not any(path.is_relative_to(folder) for folder in allowed):
-            raise ValueError("只允许识别项目 images/ 或 image/ 下的图片")
+            raise ValueError("只允许识别配置的 images 目录或项目 image 目录下的图片")
         if not path.is_file() or path.stat().st_size > 12 * 1024 * 1024:
             raise ValueError("图片不存在或超过 12 MB")
         return path

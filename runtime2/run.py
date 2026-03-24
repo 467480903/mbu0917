@@ -45,7 +45,7 @@ class RuntimeProgramManager:
     def __init__(self, runtime_dir=None, publisher=None, program_dir=None):
         self.runtime_dir = Path(runtime_dir or Path(__file__).resolve().parent).resolve()
         self.program_dir = Path(program_dir or os.environ.get(
-            "G2_PROGRAM_DIR", "/data/g2_traditional_program"
+            "G2_PROGRAM_DIR", "/data/g2_traditional/program"
         )).resolve()
         self.program_dir.mkdir(parents=True, exist_ok=True)
         self.main_file = self.runtime_dir / "main.py"

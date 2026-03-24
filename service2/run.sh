@@ -90,6 +90,11 @@ fi
 LOG_DIR="$RUN_DIR/logs"
 mkdir -p "$LOG_DIR"
 
+# 初始化只补齐缺失的数据目录、配置和空表，绝不覆盖现场数据库。
+if [[ "$ACTION" == start ]]; then
+    python3 "$RUN_DIR/initialize_storage.py" || exit 1
+fi
+
 is_pid() {
     [[ "$1" =~ ^[1-9][0-9]*$ ]]
 }

@@ -42,8 +42,12 @@ class StopExecution(Exception):
 class RuntimeProgramManager:
     """管理 runtime2 程序文件、普通执行和 trace 单步执行。"""
 
-    def __init__(self, runtime_dir=None, publisher=None):
+    def __init__(self, runtime_dir=None, publisher=None, program_dir=None):
         self.runtime_dir = Path(runtime_dir or Path(__file__).resolve().parent).resolve()
+        self.program_dir = Path(program_dir or os.environ.get(
+            "G2_PROGRAM_DIR", "/data/g2_traditional_program"
+        )).resolve()
+        self.program_dir.mkdir(parents=True, exist_ok=True)
         self.main_file = self.runtime_dir / "main.py"
         self.publisher = publisher or (lambda topic, payload: None)
         self._state_lock = threading.Lock()
@@ -98,12 +102,14 @@ class RuntimeProgramManager:
         return state
 
     def list_programs(self):
-        """列出 runtime2 根目录中的用户 Python 程序。"""
+        """列出独立用户程序目录中的 Python 程序。"""
         return sorted(
-            path.name for path in self.runtime_dir.iterdir()
+            path.name for path in self.program_dir.iterdir()
             if path.is_file()
+            and not path.is_symlink()
+            and not path.name.startswith(".")
             and path.suffix.lower() == ".py"
-            and path.name not in INTERNAL_PYTHON_FILES
+            and path.name.lower() not in INTERNAL_PYTHON_FILES
         )
 
     def publish_programs(self):
@@ -112,13 +118,17 @@ class RuntimeProgramManager:
         return files
 
     def _program_target(self, filename):
-        """校验程序文件名并返回 runtime2 根目录中的目标路径。"""
+        """校验程序文件名，禁止路径穿越、隐藏文件及符号链接。"""
         if not isinstance(filename, str) or not filename.lower().endswith(".py"):
             raise ValueError("程序必须是 .py 文件")
-        if Path(filename).name != filename or filename in INTERNAL_PYTHON_FILES:
+        if (Path(filename).name != filename or filename.lower() in INTERNAL_PYTHON_FILES
+                or filename.startswith(".") or "\\" in filename):
             raise ValueError("程序文件名不合法")
-        path = (self.runtime_dir / filename).resolve()
-        if path.parent != self.runtime_dir:
+        candidate = self.program_dir / filename
+        if candidate.is_symlink():
+            raise ValueError("程序文件不能是符号链接")
+        path = candidate.resolve()
+        if path.parent != self.program_dir:
             raise ValueError("程序文件名不合法")
         return path
 
@@ -160,7 +170,7 @@ class RuntimeProgramManager:
         if not isinstance(content, str):
             raise ValueError("程序内容必须是文本")
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=self.runtime_dir,
+            mode="w", encoding="utf-8", dir=self.program_dir,
             prefix=f".{target.stem}-", suffix=".py", delete=False,
         ) as stream:
             stream.write(content)
@@ -321,7 +331,7 @@ class RuntimeProgramManager:
             self._source_lines = self.main_file.read_text(encoding="utf-8").splitlines()
             # main.py 位于 runtime2/ 内；导入 ``runtime2`` 包需要把项目根目录
             # 加入 sys.path。runtime2 目录本身仍保留，以兼容用户程序导入同级模块。
-            search_paths = (self.runtime_dir, self.runtime_dir.parent)
+            search_paths = (self.program_dir, self.runtime_dir, self.runtime_dir.parent)
             for search_path in search_paths:
                 path_text = str(search_path)
                 if path_text not in sys.path:
@@ -535,7 +545,7 @@ class RuntimeDebugService:
     def run(self):
         self.client.connect(self.broker, self.port, 60)
         print(f"[runtime2] 程序调试服务已启动，MQTT={self.broker}:{self.port}")
-        print(f"[runtime2] 用户程序目录={self.manager.runtime_dir}")
+        print(f"[runtime2] 用户程序目录={self.manager.program_dir}")
         self.client.loop_forever()
 
 

@@ -13,7 +13,7 @@
 从项目根目录运行：
 
 ```bash
-python3 runtime2/demo.py
+PYTHONPATH=/data/wxf/mbu0917 python3 /data/g2_traditional_program/debug_demo.py
 ```
 
 示例：
@@ -101,19 +101,18 @@ python3 test/runtime2/test_12_tts.py
 
 ## 用户程序目录
 
-用户程序与运行框架统一放在 `runtime2/` 目录中，不再使用
-`runtime2/programs/` 子目录。程序文件管理页面会遍历 `runtime2/` 下的
-`.py` 文件，并自动隐藏以下框架文件：
+用户程序保存在 `/data/g2_traditional_program/`，与代码库分离。
+程序文件管理页面仅遍历该目录第一层的 `.py` 文件（扩展名不区分大小写），
+不显示隐藏文件、符号链接及以下框架文件：
 
 - `__init__.py`：Python 包入口。
 - `main.py`：当前待运行程序。
 - `minth.py`：G2 中文用户 API。
 - `run.py`：程序管理与单步调试服务。
 
-因此默认可选择的用户程序为：
+现有用户程序包括（以实际目录为准）：
 
 - `debug_demo.py`
-- `demo.py`
 - `long_action_test.py`
 - `database_variable_motion_demo.py`
 
@@ -121,7 +120,15 @@ python3 test/runtime2/test_12_tts.py
 左臂、右臂、单关节和地图点位运动。运行前需要先把文件顶部的变量名改成
 数据库中实际存在、且类型匹配的名称。
 
-新增用户程序时，直接把 `.py` 文件放入 `/data/wxf/mbu0917/runtime2/`。
+新增用户程序时，直接把 `.py` 文件放入 `/data/g2_traditional_program/`。
+网页的新建、读取、编辑、上传、下载、删除均访问此目录。`G2_PROGRAM_DIR`
+环境变量可覆盖目录；服务账号必须具备读写权限。框架和执行副本仍在 `runtime2/`，
+打开文件仍复制到 `runtime2/main.py`，第一行记录来源，不会自动执行。
+运行器会把项目根目录、框架目录、用户程序目录加入模块搜索路径。
+独立命令行执行用户程序应设置上例中的 `PYTHONPATH`。
+迁移不修改用户代码；旧 `runtime/programs` 程序可能使用旧版 API，必须审查后再运行。
+依赖 `__file__` 定位的 JSON/图片路径也须确认：网页执行副本的 `__file__` 仍指向
+`runtime2/main.py`，建议程序资源使用 `/data/g2_traditional_program/` 绝对路径。
 
 ## 用户程序管理与单步调试
 
@@ -146,7 +153,7 @@ python3 runtime2/run.py
 
 服务通过以下主题返回结果：
 
-- `/humanoid/programs/files`：`runtime2/` 下过滤框架文件后的用户 `.py` 文件列表
+- `/humanoid/programs/files`：独立用户程序目录下过滤框架文件后的 `.py` 文件列表
 - `/humanoid/programs/codes`：当前 `main.py` 源码
 - `/humanoid/programs/file_content`：`read_file` 返回的文件名和源码
 - `/humanoid/programs/upload_result`：上传或保存结果
@@ -154,7 +161,7 @@ python3 runtime2/run.py
 - `/humanoid/programs/step`：trace 当前行号和源码
 - `/humanoid/programs/status`：复制、运行、完成、停止或错误状态
 
-`copy` 只接受 `runtime2/` 根目录中的用户 `.py` 文件名，不允许绝对路径、
+`copy` 只接受独立用户程序目录中的 `.py` 文件名，不允许绝对路径、
 目录穿越或选择框架文件。网页选中文件并点击“打开”后，服务以原子替换方式
 覆盖 `runtime2/main.py`，并在 `main.py` 第一行写入来源注释，例如：
 
@@ -171,7 +178,7 @@ python3 runtime2/run.py
 文件列表。所有文件操作都使用相同的文件名校验规则，不能操作框架文件、绝对
 路径或父目录中的文件。
 
-程序文件弹窗提供“新建”功能。网页通过 `create` 命令在 `runtime2/` 根目录
+程序文件弹窗提供“新建”功能。网页通过 `create` 命令在独立用户程序目录
 排他创建新的 `.py` 用户程序；如果同名文件已经存在，服务端返回错误并保留原
 文件，不允许覆盖。创建成功后页面会自动打开代码编辑窗口。`main.py`、
 `minth.py`、`run.py` 和 `__init__.py` 等框架文件不能通过新建功能创建或覆盖。
@@ -192,13 +199,15 @@ python3 runtime2/run.py
 程序到达下一条 Python 语句时才会生效，也不会中断已经开始的单个动作。需要
 立即停止机器人运动时，必须使用网页急停或机器人实体急停，而不是“暂停”。
 
-安全的调试示例位于 `runtime2/debug_demo.py`。网页独立测试页为：
+调试示例迁移至 `/data/g2_traditional_program/debug_demo.py`。
+旧 `web2` 独立测试页已移除，网页操作使用现行 `web` 的程序模块。
+不连接 MQTT、不执行用户程序的离线文件管理回归测试：
 
-```text
-http://10.42.1.101:8003/tests/runtime-debug.html
+```bash
+python3 test/runtime2/test_program_directory_offline.py
 ```
 
-页面默认使用模拟 MQTT，不会执行程序；添加 `?live=1` 才会连接真实 MQTT。
+该测试仅在临时目录验证读写、复制、重复文件保护和路径校验。
 
 > 网页中的“程序”模块依赖 `runtime2/run.py` 持续运行。若该进程未启动，
 > 文件弹窗会保持空列表，因为 `/humanoid/programs/control` 请求没有服务端响应。

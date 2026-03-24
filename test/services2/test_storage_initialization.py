@@ -5,7 +5,6 @@ import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "service2"))
 from initialize_storage import initialize_storage
-
 with tempfile.TemporaryDirectory() as directory:
     root = initialize_storage(Path(directory) / "data")
     assert all((root / name).is_dir() for name in ("program", "datas", "images"))

@@ -58,6 +58,9 @@ class ServiceApplication:
             "emergency_status": "/humanoid/emergency/status",
         }
         self._emergency_pressed = threading.Event()
+        self._motion_epoch = 0
+        self._motion_context = threading.local()
+        self.emergency_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="emergency")
         self._status_publishers_started = False
         self.motion_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="motion")
         self.io_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="service")
@@ -124,6 +127,7 @@ class ServiceApplication:
             agibot_gdk, self.client, topics["joint"]["response"], self.done_topic)
         pose = PoseController(
             agibot_gdk, self.client, topics["pose"]["response"], self.done_topic)
+        pose.should_stop = self._motion_cancelled
         end_effector = EndEffectorController(
             agibot_gdk, self.client, topics["ee"]["response"], self.done_topic)
         interaction = InteractionController(
@@ -191,7 +195,13 @@ class ServiceApplication:
             if not message.retain:
                 payload['_received_at'] = time.monotonic()
                 executor = self.io_executor if payload.get('cmd') == 'list' else self.motion_executor
-                executor.submit(self._handle_tools, payload)
+                if payload.get('cmd') == 'list':
+                    executor.submit(self._handle_tools, payload)
+                else:
+                    if self._emergency_pressed.is_set():
+                        self.io_executor.submit(self._reject_motion_while_emergency, message.topic, payload)
+                        return
+                    executor.submit(self._dispatch_motion, message.topic, payload, self._motion_epoch)
             return
         if len(parts) == 5 and parts[1:3] == ["humanoid", "camera"] and parts[4] == "request":
             if not message.retain:
@@ -202,9 +212,9 @@ class ServiceApplication:
             if action in {"press", "pressed"}:
                 # 先同步置位状态，立即拦截后续运动命令。
                 self._emergency_pressed.set()
-            elif action in {"release", "released"}:
-                self._emergency_pressed.clear()
-            self.io_executor.submit(self._dispatch_safely, message.topic, payload)
+                self._motion_epoch += 1
+            payload['_stop_epoch'] = self._motion_epoch
+            self.emergency_executor.submit(self._dispatch_safely, message.topic, payload)
             return
         motion_topics = {
             self.topics[name]["request"] for name in ("base", "joint", "pose", "ee")
@@ -233,7 +243,27 @@ class ServiceApplication:
             if message.topic in motion_topics and not is_emergency_stop
             else self.io_executor
         )
-        executor.submit(self._dispatch_safely, message.topic, payload)
+        if executor is self.motion_executor:
+            executor.submit(self._dispatch_motion, message.topic, payload, self._motion_epoch)
+        else:
+            executor.submit(self._dispatch_safely, message.topic, payload)
+
+    def _motion_cancelled(self):
+        return (self._emergency_pressed.is_set() or
+                getattr(self._motion_context, 'epoch', self._motion_epoch) != self._motion_epoch)
+
+    def _dispatch_motion(self, topic, payload, epoch):
+        self._motion_context.epoch = epoch
+        try:
+            if self._motion_cancelled():
+                self._reject_motion_while_emergency(topic, payload)
+                return
+            if topic == '/humanoid/tools/request':
+                self._handle_tools(payload)
+            else:
+                self._dispatch_safely(topic, payload)
+        finally:
+            del self._motion_context.epoch
 
     def _handle_tools(self, payload):
         response = {'cmd': payload.get('cmd'), 'time': payload.get('time'), 'success': False}
@@ -337,13 +367,18 @@ class ServiceApplication:
             except Exception as exc:
                 errors.append(f"底盘: {exc}")
             try:
-                self.controllers["joint"].emergency_stop()
+                # 与末端指令发送互斥；置位后不允许轨迹覆盖保持指令。
+                with self.controllers["pose"]._command_lock:
+                    self.controllers["joint"].emergency_stop()
             except Exception as exc:
                 errors.append(f"上肢: {exc}")
             self._publish_emergency_status(not errors, "; ".join(errors) if errors else None)
             return
         if action in {"release", "released"}:
+            if payload.get('_stop_epoch') != self._motion_epoch:
+                return
             self.controllers["chassis"].set_emergency_stop(False)
+            self._emergency_pressed.clear()
             print("[急停] 已松开，恢复接收运动命令")
             self._publish_emergency_status()
             return
@@ -445,11 +480,14 @@ class ServiceApplication:
         self._response("pose", payload)
         if cmd == "relative":
             result = controller.move_relative(
-                payload["side"], payload["offset"], payload.get("rotation", [0, 0, 0]))
+                payload["side"], payload["offset"], payload.get("rotation", [0, 0, 0]),
+                payload.get("speed"))
         elif cmd == "left":
-            result = controller.move_left_arm(payload["position"], payload["orientation"])
+            result = controller.move_left_arm(payload["position"], payload["orientation"],
+                                              payload.get("speed"), payload.get("hold_sec", 0.2))
         elif cmd == "right":
-            result = controller.move_right_arm(payload["position"], payload["orientation"])
+            result = controller.move_right_arm(payload["position"], payload["orientation"],
+                                               payload.get("speed"), payload.get("hold_sec", 0.2))
         elif cmd == "both":
             result = controller.move_both_arms(payload["left"], payload["right"])
         elif cmd == "waist":
@@ -464,6 +502,7 @@ class ServiceApplication:
         controller = self.controllers["ee"]
         self._response("ee", payload)
         methods = {
+            "left_gripper_raw": lambda: controller.left_gripper_raw(payload["position"]),
             "left_gripper": lambda: controller.left_gripper(payload["position"]),
             "right_gripper": lambda: controller.right_gripper(payload["position"]),
             "both_grippers": lambda: controller.both_grippers(payload["left"], payload["right"]),
@@ -561,7 +600,8 @@ class ServiceApplication:
         if kind in ("left", "right"):
             position = [value.get("x", 0.0), value.get("y", 0.0), value.get("z", 0.0)]
             method = controller.move_left_arm if kind == "left" else controller.move_right_arm
-            return method(position, self._orientation(value))
+            speed = payload.get("linear_speed", payload.get("speed"))
+            return method(position, self._orientation(value), speed)
         if kind == "both":
             left, right = value.get("left", {}), value.get("right", {})
             left_target = {"position": [left.get(k, 0.0) for k in ("x", "y", "z")],
@@ -886,12 +926,8 @@ class ServiceApplication:
 
     @staticmethod
     def _pose_for_database(pose):
-        position = pose["position"]
-        orientation = pose["orientation"]
-        return {
-            "x": position[0], "y": position[1], "z": position[2],
-            "rx": orientation[0], "ry": orientation[1], "rz": orientation[2],
-        }
+        # 保留 w，由数据库规范化四元数符号；丢弃 w 会把负 w 姿态恢复成另一姿态。
+        return DatabaseController._normalize_position_value(pose)
 
     @staticmethod
     def _waist_for_database(pose):
@@ -1010,6 +1046,7 @@ class ServiceApplication:
                 self.controllers["sync"].stop_polling()
             self.motion_executor.shutdown(wait=False, cancel_futures=True)
             self.io_executor.shutdown(wait=False, cancel_futures=True)
+            self.emergency_executor.shutdown(wait=False, cancel_futures=True)
             try:
                 self.client.disconnect()
             finally:

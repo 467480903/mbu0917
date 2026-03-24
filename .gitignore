@@ -24,3 +24,5 @@ image/llm/
 .joint-refresh-backup-*/
 .name-backup-*/
 service2/logs/
+.speed-backup-20260325_040721/
+runtime2/grasp_debug/

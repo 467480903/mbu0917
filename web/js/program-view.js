@@ -2,9 +2,11 @@
 // 程序视图：显示 main.py 代码，支持运行、断点调试和高亮当前执行行
 
 import { mqttClient } from './mqtt-client.js';
+import ProgramHelp from './program-help.js?v=20261207-help';
 
 export default {
     name: 'ProgramView',
+    components: { ProgramHelp },
     props: { canManage: { type: Boolean, default: false } },
     inject: ['isLoggedIn'],
     template: `
@@ -40,6 +42,7 @@ export default {
                 <span v-else class="pv-idle">就绪</span>
             </div>
             <div class="program-actions">
+                <button ref="helpButton" class="program-btn" @click="showFunctionHelp = true"><ui-icon name="program"></ui-icon>函数说明</button>
                 <button v-if="canManage" class="program-btn file-btn" @click="openFileList"><ui-icon name="folder"></ui-icon>文件</button>
                 <button
                     class="program-btn run-btn"
@@ -89,6 +92,7 @@ export default {
             </div>
         </div>
 
+        <program-help v-if="showFunctionHelp" @close="showFunctionHelp = false; $refs.helpButton.focus()"></program-help>
         <!-- 文件列表弹窗 -->
         <div v-if="canManage && showFileList" class="save-overlay">
             <div class="save-dialog save-dialog-files">
@@ -224,6 +228,7 @@ export default {
             breakpointPaused: false,
             breakpoints: [],
             showFileList: false,
+            showFunctionHelp: false,
             programFiles: [],
             selectedFile: '',
             currentFileName: 'main.py',

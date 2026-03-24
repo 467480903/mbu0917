@@ -244,6 +244,21 @@ class G2:
                    "vel_rotate": self._validate_number("角速度", 角速度)}
         return self._wait_motion_done(self.BASE_REQUEST, payload, "base", timeout)
 
+    def 左夹爪原始位置(self, 位置, timeout=None):
+        """GDK 原始关节位置，允许 -0.75～0；不改变旧夹爪开度接口。"""
+        position = self._validate_number("左夹爪原始位置", 位置)
+        if not -0.75 <= position <= 0.0:
+            raise ValueError("左夹爪原始位置必须在 -0.75 到 0 之间")
+        self._publish_and_wait(self.EE_REQUEST,
+            {"cmd": "left_gripper_raw", "position": position},
+            {self.DONE}, "left_gripper_raw", "ee", timeout=timeout)
+        return True
+
+    def 读取坐标姿态变量(self, timeout=None):
+        response = self._publish_and_wait(self.DB_REQUEST, {"cmd": "getPositions"},
+            {self.DB_RESPONSE}, "getPositions", timeout=timeout)
+        return response.get("result", [])
+
     def 夹爪(self, 左夹爪=None, 右夹爪=None, timeout=None):
         if 左夹爪 is None and 右夹爪 is None:
             raise ValueError("至少指定一个夹爪位置")
@@ -323,7 +338,8 @@ class G2:
 
     def 左手坐标姿态运动(self, 左手坐标姿态变量, 末端线速度=None, 末端角速度=None, timeout=None):
         return self._database_motion("movePosition", 左手坐标姿态变量,
-                                     linear_speed=末端线速度, angular_speed=末端角速度, timeout=timeout)
+                                     linear_speed=末端线速度, angular_speed=末端角速度,
+                                     variable_type="left", timeout=timeout)
 
     def 右手坐标姿态运动(self, 右手坐标姿态变量, 末端线速度=None, 末端角速度=None, timeout=None):
         return self._database_motion("movePosition", 右手坐标姿态变量,

@@ -131,16 +131,26 @@ class EndEffectorController:
         result = self.robot.move_ee_pos(joint_states)
         return result in (None, 0)
 
-    def _move_grippers(self, positions):
+    def left_gripper_raw(self, position):
+        """指定左夹爪 GDK 原始位置，保留原有开度接口。"""
+        value = float(position)
+        if not -0.75 <= value <= 0.0:
+            raise ValueError("原始夹爪位置必须在 -0.75～0 之间")
+        return self._move_grippers({"left": value}, raw=True)
+
+    def _move_grippers(self, positions, raw=False):
         """连续下发所有指定夹爪，然后统一等待它们全部到位。"""
         targets = {}
         for side, position in positions.items():
             normalized = max(0.0, min(1.0, float(position)))
-            target = self.gripper_open_position * normalized
+            target = float(position) if raw else self.gripper_open_position * normalized
             targets[side] = target
             print(f"[末端] {side} 夹爪: position={normalized:.2f}, GDK目标={target:.2f}")
 
-        deadline = time.time() + self.motion_timeout
+        started = time.time()
+        deadline = started + self.motion_timeout
+        last_positions, still_count = None, 0
+        initial_positions = {side: self._read_gripper_position(side) for side in targets}
 
         while time.time() < deadline:
             # 双爪指令需要留出处理间隔，否则后一侧可能不响应。
@@ -165,6 +175,23 @@ class EndEffectorController:
                     f"{side}={actual_positions[side]:.3f}" for side in targets
                 )
                 print(f"[末端] 夹爪全部到位: {actual_text}")
+                return True
+
+            # 堵转判定：夹爪已动过、0.5 秒后位置连续 3 次几乎不变，视为被物体挡住已停止
+            if last_positions and all(
+                actual_positions[side] is not None and last_positions[side] is not None
+                and initial_positions[side] is not None
+                and abs(actual_positions[side] - initial_positions[side]) > 0.02
+                and abs(actual_positions[side] - last_positions[side]) < 0.003
+                for side in targets
+            ):
+                still_count += 1
+            else:
+                still_count = 0
+            last_positions = actual_positions
+            if still_count >= 3 and time.time() - started > 0.5:
+                print(f"[末端] 夹爪已停止（被物体挡住）: "
+                      f"{', '.join(f'{s}={actual_positions[s]:.3f}' for s in targets)}")
                 return True
 
         print(f"[末端] 夹爪到位超时: {', '.join(targets)}")

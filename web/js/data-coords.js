@@ -121,9 +121,9 @@ export default {
                 if (!p || typeof p !== 'object') return '-';
                 const n = k => {
                     const val = Number(p[k]);
-                    return Number.isFinite(val) ? val.toFixed(2) : '-';
+                    return p[k] != null && Number.isFinite(val) ? val.toFixed(6) : '-';
                 };
-                return `x=${n('x')}, y=${n('y')}, z=${n('z')}`;
+                return `x=${n('x')}, y=${n('y')}, z=${n('z')}, rx=${n('rx')}, ry=${n('ry')}, rz=${n('rz')}（rx/ry/rz 为四元数 xyz，非欧拉角）`;
             }
             function waistFmt(p) {
                 if (!p || typeof p !== 'object') return '-';

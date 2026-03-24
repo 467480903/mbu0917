@@ -247,6 +247,8 @@ export default {
             if (status.left_ee) {
                 const p = status.left_ee.position || [];
                 const o = status.left_ee.orientation || [];
+                // 保存完整四元数，由数据库统一符号后转为六字段，不能丢失 w 的符号。
+                this.left.orientation = o.length === 4 ? [...o] : null;
                 this.left.x  = p[0] || 0;
                 this.left.y  = p[1] || 0;
                 this.left.z  = p[2] || 0;
@@ -257,6 +259,7 @@ export default {
             if (status.right_ee) {
                 const p = status.right_ee.position || [];
                 const o = status.right_ee.orientation || [];
+                this.right.orientation = o.length === 4 ? [...o] : null;
                 this.right.x  = p[0] || 0;
                 this.right.y  = p[1] || 0;
                 this.right.z  = p[2] || 0;
@@ -293,6 +296,14 @@ export default {
         doSave() {
             if (!this.canManage) return;
             if (!this.saveName) return;
+            const sides = this.saveType === 'both' ? ['left', 'right'] :
+                (this.saveType === 'waist' ? [] : [this.saveType]);
+            if (sides.some(side => !Array.isArray(this[side].orientation) ||
+                this[side].orientation.length !== 4 ||
+                !this[side].orientation.every(Number.isFinite))) {
+                alert('尚未收到完整末端姿态，请等待实时状态后再保存。');
+                return;
+            }
             const data = this.collectData();
             mqttClient.publishDataSave({
                 command: 'save_position',

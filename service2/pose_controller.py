@@ -38,6 +38,8 @@ class PoseController:
         self.topic_response = topic_response
         self.topic_done = topic_done
         self._lock = threading.Lock()
+        self._command_lock = threading.Lock()
+        self.should_stop = None
         self.status_topic = "/humanoid/status/data"
         self._status_stop = threading.Event()
         self._status_thread = None
@@ -143,15 +145,18 @@ class PoseController:
     def distance(p1, p2):
         return math.sqrt(sum((a - b) ** 2 for a, b in zip(p1, p2)))
     
-    def _n_steps(self, start_pos, goal_pos, start_quat=None, goal_quat=None):
-        """计算所需步数"""
+    def _n_steps(self, start_pos, goal_pos, start_quat=None, goal_quat=None, speed=None):
+        """计算所需步数；speed 为末端线速度（米/秒），None 时使用默认 max_step_cm，最大 0.15 m/s"""
+        if speed is not None and (not math.isfinite(float(speed)) or not 0.001 <= float(speed) <= 0.15):
+            raise ValueError("末端线速度必须在 0.001～0.15 m/s 之间")
+        step_cm = self.max_step_cm if speed is None else float(speed) * 100.0 / self.rate_hz
         dist_cm = self.distance(start_pos, goal_pos) * 100.0
-        steps = max(int(math.ceil(dist_cm / self.max_step_cm)), 1)
+        steps = max(int(math.ceil(dist_cm / step_cm)), 1)
         if start_quat and goal_quat:
             dot = abs(sum(start_quat[i] * goal_quat[i] for i in range(4)))
             dot = min(1.0, dot)
             angle_deg = math.degrees(2.0 * math.acos(dot))
-            steps = max(steps, int(math.ceil(angle_deg / 0.3)))
+            steps = max(steps, int(math.ceil(angle_deg / (0.3 * step_cm / self.max_step_cm))))
         return steps
     
     def _plan(self, start_pose, goal_pose, n_steps):
@@ -364,6 +369,13 @@ class PoseController:
     
     # ── 运动执行（不嵌套，直接调用 GDK）────────────────────
     
+    def _send_pose_command(self, command):
+        """软急停后禁止再发送末端目标；中断以异常反馈，不能报到位成功。"""
+        with self._command_lock:
+            if self.should_stop is not None and self.should_stop():
+                raise InterruptedError("软急停：末端轨迹已取消，请重新运行程序")
+            return self.robot.end_effector_pose_control(command)
+
     def _send_trajectory(self, traj, group, should_stop=None):
         """发送单臂轨迹"""
         dt = 1.0 / self.rate_hz
@@ -389,9 +401,11 @@ class PoseController:
             p.orientation.w = wp["orientation"][3]
             
             try:
-                ret = self.robot.end_effector_pose_control(ep)
+                ret = self._send_pose_command(ep)
                 if ret != 0:
                     print(f"[位姿] 指令返回非零: {ret}")
+            except InterruptedError:
+                raise
             except Exception as e:
                 print(f"[位姿] 错误: {e}")
                 return False
@@ -433,9 +447,11 @@ class PoseController:
             ep_r.right_end_effector_pose.orientation.w = wp_r["orientation"][3]
             
             try:
-                self.robot.end_effector_pose_control(ep_l)
+                self._send_pose_command(ep_l)
                 time.sleep(0.002)
-                self.robot.end_effector_pose_control(ep_r)
+                self._send_pose_command(ep_r)
+            except InterruptedError:
+                raise
             except Exception as e:
                 print(f"[位姿] 错误: {e}")
                 return False
@@ -444,7 +460,7 @@ class PoseController:
         
         return True
     
-    def _hold_at_pose(self, pose_l, pose_r, hold_sec=1.0):
+    def _hold_at_pose(self, pose_l, pose_r, hold_sec=0.2):
         """在指定位姿保持"""
         n = int(hold_sec * self.rate_hz)
         hold_life = 0.1
@@ -470,14 +486,16 @@ class PoseController:
                 p.orientation.w = pose["orientation"][3]
                 
                 try:
-                    self.robot.end_effector_pose_control(ep)
+                    self._send_pose_command(ep)
+                except InterruptedError:
+                    raise
                 except Exception:
                     pass
                 time.sleep(0.002)
             time.sleep(max(0.0, 1.0 / self.rate_hz - 0.004))
     
-    def move_left_arm(self, position, orientation):
-        """控制左臂到绝对位姿"""
+    def move_left_arm(self, position, orientation, speed=None, hold_sec=0.2):
+        """控制左臂到绝对位姿；speed 末端线速度（米/秒），hold_sec 到位后保持时间（秒）"""
         with self._lock:
             print(f"[位姿] 左臂: {position}")
             
@@ -485,20 +503,20 @@ class PoseController:
             target = {"position": position, "orientation": orientation}
             
             n_steps = self._n_steps(start["position"], target["position"],
-                                    start["orientation"], target["orientation"])
+                                    start["orientation"], target["orientation"], speed)
             
             traj = self._plan(start, target, n_steps)
             success = self._send_trajectory(traj, self.agibot_gdk.EndEffectorControlGroup.kLeftArm)
             
             if success:
-                for _ in range(int(1.0 * self.rate_hz)):
+                for _ in range(int(float(hold_sec) * self.rate_hz)):
                     self._send_trajectory([target], self.agibot_gdk.EndEffectorControlGroup.kLeftArm)
             
             print(f"[位姿] 左臂 {'完成' if success else '失败'}")
             return success
     
-    def move_right_arm(self, position, orientation):
-        """控制右臂到绝对位姿"""
+    def move_right_arm(self, position, orientation, speed=None, hold_sec=0.2):
+        """控制右臂到绝对位姿；speed 末端线速度（米/秒），hold_sec 到位后保持时间（秒）"""
         with self._lock:
             print(f"[位姿] 右臂: {position}")
             
@@ -506,13 +524,13 @@ class PoseController:
             target = {"position": position, "orientation": orientation}
             
             n_steps = self._n_steps(start["position"], target["position"],
-                                    start["orientation"], target["orientation"])
+                                    start["orientation"], target["orientation"], speed)
             
             traj = self._plan(start, target, n_steps)
             success = self._send_trajectory(traj, self.agibot_gdk.EndEffectorControlGroup.kRightArm)
             
             if success:
-                for _ in range(int(1.0 * self.rate_hz)):
+                for _ in range(int(float(hold_sec) * self.rate_hz)):
                     self._send_trajectory([target], self.agibot_gdk.EndEffectorControlGroup.kRightArm)
             
             print(f"[位姿] 右臂 {'完成' if success else '失败'}")
@@ -538,13 +556,13 @@ class PoseController:
             success = self._send_dual_trajectory(traj_l, traj_r)
             
             if success:
-                self._hold_at_pose(traj_l[-1], traj_r[-1], hold_sec=1.0)
+                self._hold_at_pose(traj_l[-1], traj_r[-1], hold_sec=0.2)
             
             print(f"[位姿] 双臂 {'完成' if success else '失败'}")
             return success
     
-    def move_relative(self, side, offset, rotation):
-        """相对运动"""
+    def move_relative(self, side, offset, rotation, speed=None):
+        """相对运动；speed 末端线速度（米/秒）"""
         with self._lock:
             name = self.left_name if side == "left" else self.right_name
             print(f"[位姿] {side}臂相对运动")
@@ -562,7 +580,7 @@ class PoseController:
             }
             
             n_steps = self._n_steps(start["position"], target["position"],
-                                    start["orientation"], target["orientation"])
+                                    start["orientation"], target["orientation"], speed)
             
             traj = self._plan(start, target, n_steps)
             group = (self.agibot_gdk.EndEffectorControlGroup.kLeftArm if side == "left"

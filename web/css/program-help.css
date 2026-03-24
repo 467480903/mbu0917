@@ -1,0 +1,11 @@
+.save-dialog.program-help { width: min(1000px, 94vw); height: min(780px, 86vh); display: flex; flex-direction: column; gap: 12px; color: #303133; }
+.program-help > h6, .program-help > p { margin: 0; }
+.program-help p { font-size: 14px; line-height: 1.6; }
+.program-help-search { display: flex; align-items: center; gap: 12px; color: #00499d; }
+.program-help-search input { flex: 1; min-width: 0; padding: 8px; border: 1px solid #00499d; border-radius: 3px; }
+.program-help-content { flex: 1; min-height: 0; overflow: auto; padding-right: 12px; }
+.program-help-content article { padding: 12px 0; border-top: 1px solid #d6deea; }
+.program-help-content small, .program-help-content h4 { color: #00499d; }
+.program-help-content h4 { font-size: 15px; margin: 6px 0; overflow-wrap: anywhere; }
+.program-help-content pre { padding: 12px; background: #f5f7fa; color: #202020; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.program-help .dialog-btn-bar { flex-shrink: 0; margin: 0; }

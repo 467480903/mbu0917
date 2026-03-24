@@ -1,0 +1,61 @@
+[runtime2] 程序调试服务已启动，MQTT=localhost:1883
+[runtime2] 用户程序目录=/data/g2_traditional/program
+[runtime2] 已订阅 /humanoid/programs/control
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.75, "time": "20260325051746233"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325051746233", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L1", "type": "left", "linear_speed": 0.02, "time": "20260325051746700"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L2", "type": "left", "linear_speed": 0.02, "time": "20260325051747790"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L3", "type": "left", "linear_speed": 0.02, "time": "20260325051803956"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.04, "time": "20260325051809242"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325051809242", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L4", "type": "left", "linear_speed": 0.02, "time": "20260325051810395"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L5", "type": "left", "linear_speed": 0.02, "time": "20260325051814302"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L6", "type": "left", "linear_speed": 0.005, "time": "20260325051821562"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L7", "type": "left", "linear_speed": 0.02, "time": "20260325051826727"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L8", "type": "left", "linear_speed": 0.02, "time": "20260325051833524"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L9", "type": "left", "linear_speed": 0.02, "time": "20260325051842162"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.75, "time": "20260325052013738"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325052013738", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L1", "type": "left", "linear_speed": 0.02, "time": "20260325052014309"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L2", "type": "left", "linear_speed": 0.02, "time": "20260325052029544"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L3", "type": "left", "linear_speed": 0.02, "time": "20260325052045663"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.04, "time": "20260325052050997"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325052050997", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L4", "type": "left", "linear_speed": 0.02, "time": "20260325052052147"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L5", "type": "left", "linear_speed": 0.02, "time": "20260325052056058"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L6", "type": "left", "linear_speed": 0.005, "time": "20260325052103281"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L7", "type": "left", "linear_speed": 0.02, "time": "20260325052108446"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L8", "type": "left", "linear_speed": 0.02, "time": "20260325052115196"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L9", "type": "left", "linear_speed": 0.02, "time": "20260325052123834"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L10", "type": "left", "linear_speed": 0.02, "time": "20260325052126828"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.75, "time": "20260325052217148"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325052217148", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L1", "type": "left", "linear_speed": 0.02, "time": "20260325052217715"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L2", "type": "left", "linear_speed": 0.02, "time": "20260325052232932"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L3", "type": "left", "linear_speed": 0.02, "time": "20260325052249059"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.04, "time": "20260325052254351"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325052254351", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L4", "type": "left", "linear_speed": 0.02, "time": "20260325052255449"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L5", "type": "left", "linear_speed": 0.02, "time": "20260325052259365"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L6", "type": "left", "linear_speed": 0.005, "time": "20260325052306630"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L7", "type": "left", "linear_speed": 0.02, "time": "20260325052311795"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L8", "type": "left", "linear_speed": 0.02, "time": "20260325052318552"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L9", "type": "left", "linear_speed": 0.02, "time": "20260325052327195"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L10", "type": "left", "linear_speed": 0.02, "time": "20260325052330188"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.75, "time": "20260325052722570"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325052722570", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L1", "type": "left", "linear_speed": 0.02, "time": "20260325052723140"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L2", "type": "left", "linear_speed": 0.02, "time": "20260325052738365"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L3", "type": "left", "linear_speed": 0.02, "time": "20260325052754515"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.04, "time": "20260325052759808"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325052759808", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L4", "type": "left", "linear_speed": 0.02, "time": "20260325052800963"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L5", "type": "left", "linear_speed": 0.02, "time": "20260325052804870"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L6", "type": "left", "linear_speed": 0.005, "time": "20260325052812134"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L7", "type": "left", "linear_speed": 0.02, "time": "20260325052817294"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L8", "type": "left", "linear_speed": 0.02, "time": "20260325052824089"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L9", "type": "left", "linear_speed": 0.02, "time": "20260325052832742"}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L10", "type": "left", "linear_speed": 0.02, "time": "20260325052835785"}
+[runtime2] MQTT /humanoid/ee/request/: {"cmd": "left_gripper_raw", "position": -0.75, "time": "20260325052910853"}
+[runtime2] MQTT /humanoid/done/: {"cmd": "left_gripper_raw", "time": "20260325052910853", "type": "ee", "success": true}
+[runtime2] MQTT /humanoid/db/request/: {"cmd": "movePosition", "name": "L1", "type": "left", "linear_speed": 0.02, "time": "20260325052911419"}

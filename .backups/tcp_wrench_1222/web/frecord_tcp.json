@@ -1,0 +1,629 @@
+{
+  "source": "right_arm_20260324_234044_175779.csv",
+  "sha256": "1e7f64ef572fca3fc31db23e171491619704d31e897d010ecd0dc08c91ae456b",
+  "frame": "screwdriver_tip",
+  "parent": "arm_r_end_link",
+  "offset_mm": [
+    -1.8085807521004462,
+    113.23269490351521,
+    128.03649968701075
+  ],
+  "nut_mm": [
+    794.5995045686054,
+    -209.87918447096996,
+    776.5267995683573
+  ],
+  "value": {
+    "x": -0.0018085807521004463,
+    "y": 0.11323269490351522,
+    "z": 0.12803649968701075,
+    "rx": 0.0,
+    "ry": 0.0,
+    "rz": 0.0,
+    "rms_mm": 1.7416363233117158
+  },
+  "value_units": "m, rad",
+  "orientation": "Axes parallel to arm_r_end_link by convention. Tool rotation is not observed.",
+  "method": "Mean p and R per cycle for flange Z <= min+2 mm and Fy <= median(Fy at Z > min+20 mm)-1.5 N. Huber 2 mm per cycle.",
+  "note": "Offline only. tcp_* in base frame. Original pose and GDK wrench unchanged.",
+  "metrics": {
+    "rms_mm": 1.7416363233117158,
+    "max_mm": 3.4004347999912863,
+    "loo_rms_mm": 1.8507908096056405,
+    "loo_max_mm": 3.649367437668839,
+    "singular_values": [
+      0.4855098554538824,
+      0.4026244980317551,
+      0.30470816719814797
+    ],
+    "bootstrap_500_p025_p975_mm": [
+      [
+        -9.6836245057718,
+        104.14319360724168,
+        123.66786023042756
+      ],
+      [
+        4.949526174130381,
+        121.47119593679801,
+        132.15539118296653
+      ]
+    ],
+    "alternative_z_band_mm_to_offset_mm": {
+      "1": [
+        -2.2155903035346673,
+        113.18339811962147,
+        128.27823752571484
+      ],
+      "3": [
+        -2.115850739229067,
+        113.76436491948118,
+        128.59010047326248
+      ]
+    },
+    "contact_frames": 1068,
+    "frame_rms_mm": 2.3536966161394735,
+    "rows": 4138
+  },
+  "cycles": [
+    {
+      "id": 1,
+      "file": "tcp_01.csv",
+      "source_file": "cycle_01.csv",
+      "rows": 108,
+      "contact_frames": 25,
+      "mean_tip_mm": [
+        795.856262682964,
+        -209.0388462134212,
+        776.1653739711384
+      ],
+      "residual_mm": 1.5544252337862567,
+      "loo_mm": 1.8132781412284902
+    },
+    {
+      "id": 2,
+      "file": "tcp_02.csv",
+      "source_file": "cycle_02.csv",
+      "rows": 113,
+      "contact_frames": 24,
+      "mean_tip_mm": [
+        795.764916265368,
+        -209.64102815928265,
+        777.1053476965545
+      ],
+      "residual_mm": 1.3227323192497282,
+      "loo_mm": 1.50128720501005
+    },
+    {
+      "id": 3,
+      "file": "tcp_03.csv",
+      "source_file": "cycle_03.csv",
+      "rows": 105,
+      "contact_frames": 25,
+      "mean_tip_mm": [
+        794.341206095814,
+        -210.60797163705823,
+        777.4967101009179
+      ],
+      "residual_mm": 1.2403931939806372,
+      "loo_mm": 1.4044605102635057
+    },
+    {
+      "id": 4,
+      "file": "tcp_04.csv",
+      "source_file": "cycle_04.csv",
+      "rows": 123,
+      "contact_frames": 28,
+      "mean_tip_mm": [
+        794.0755626812644,
+        -209.36599619099644,
+        777.0310974327095
+      ],
+      "residual_mm": 0.8900526096826219,
+      "loo_mm": 0.9626083837716917
+    },
+    {
+      "id": 5,
+      "file": "tcp_05.csv",
+      "source_file": "cycle_05.csv",
+      "rows": 96,
+      "contact_frames": 30,
+      "mean_tip_mm": [
+        795.7931415889449,
+        -208.9522601569126,
+        776.9827623964518
+      ],
+      "residual_mm": 1.5785626756387094,
+      "loo_mm": 1.7005316198558813
+    },
+    {
+      "id": 6,
+      "file": "tcp_06.csv",
+      "source_file": "cycle_06.csv",
+      "rows": 86,
+      "contact_frames": 20,
+      "mean_tip_mm": [
+        794.297046120347,
+        -211.23188690739227,
+        777.055731269308
+      ],
+      "residual_mm": 1.4835948701369197,
+      "loo_mm": 1.616605238949022
+    },
+    {
+      "id": 7,
+      "file": "tcp_07.csv",
+      "source_file": "cycle_07.csv",
+      "rows": 97,
+      "contact_frames": 25,
+      "mean_tip_mm": [
+        794.7409159946234,
+        -209.8348205648716,
+        778.5559406669454
+      ],
+      "residual_mm": 2.0345463734089346,
+      "loo_mm": 2.1072847569364455
+    },
+    {
+      "id": 8,
+      "file": "tcp_08.csv",
+      "source_file": "cycle_08.csv",
+      "rows": 115,
+      "contact_frames": 24,
+      "mean_tip_mm": [
+        794.9649931395389,
+        -208.56830483853813,
+        777.1767045778466
+      ],
+      "residual_mm": 1.5080994090467328,
+      "loo_mm": 1.5578936848861837
+    },
+    {
+      "id": 9,
+      "file": "tcp_09.csv",
+      "source_file": "cycle_09.csv",
+      "rows": 94,
+      "contact_frames": 19,
+      "mean_tip_mm": [
+        794.8232050472866,
+        -209.90740200544235,
+        776.7953980543563
+      ],
+      "residual_mm": 0.35068972054332853,
+      "loo_mm": 0.36463258619602296
+    },
+    {
+      "id": 10,
+      "file": "tcp_10.csv",
+      "source_file": "cycle_10.csv",
+      "rows": 108,
+      "contact_frames": 32,
+      "mean_tip_mm": [
+        793.4197050477808,
+        -210.5886547277504,
+        775.8545595969105
+      ],
+      "residual_mm": 1.5320514135644245,
+      "loo_mm": 1.6665142555182837
+    },
+    {
+      "id": 11,
+      "file": "tcp_11.csv",
+      "source_file": "cycle_11.csv",
+      "rows": 95,
+      "contact_frames": 29,
+      "mean_tip_mm": [
+        795.7490800373228,
+        -209.47592864059854,
+        777.0153024097135
+      ],
+      "residual_mm": 1.3125448750494737,
+      "loo_mm": 1.374011570221706
+    },
+    {
+      "id": 12,
+      "file": "tcp_12.csv",
+      "source_file": "cycle_12.csv",
+      "rows": 116,
+      "contact_frames": 31,
+      "mean_tip_mm": [
+        795.8978755443853,
+        -209.6705636844097,
+        776.9763947825314
+      ],
+      "residual_mm": 1.3897574176602558,
+      "loo_mm": 1.4418834031364052
+    },
+    {
+      "id": 13,
+      "file": "tcp_13.csv",
+      "source_file": "cycle_13.csv",
+      "rows": 115,
+      "contact_frames": 33,
+      "mean_tip_mm": [
+        795.987994180784,
+        -208.35652431160963,
+        776.7164636553412
+      ],
+      "residual_mm": 2.0693887575616183,
+      "loo_mm": 2.211202546477292
+    },
+    {
+      "id": 14,
+      "file": "tcp_14.csv",
+      "source_file": "cycle_14.csv",
+      "rows": 103,
+      "contact_frames": 31,
+      "mean_tip_mm": [
+        795.7496059592007,
+        -209.6234290397541,
+        777.0897361261406
+      ],
+      "residual_mm": 1.3057724217239812,
+      "loo_mm": 1.3633844936047441
+    },
+    {
+      "id": 15,
+      "file": "tcp_15.csv",
+      "source_file": "cycle_15.csv",
+      "rows": 150,
+      "contact_frames": 43,
+      "mean_tip_mm": [
+        796.7168076312422,
+        -207.90382788704537,
+        776.1752986745653
+      ],
+      "residual_mm": 2.916943395241468,
+      "loo_mm": 3.09090311127368
+    },
+    {
+      "id": 16,
+      "file": "tcp_16.csv",
+      "source_file": "cycle_16.csv",
+      "rows": 151,
+      "contact_frames": 17,
+      "mean_tip_mm": [
+        792.7391910554355,
+        -210.3988449734707,
+        773.7282028800416
+      ],
+      "residual_mm": 3.4004347999912863,
+      "loo_mm": 3.649367437668839
+    },
+    {
+      "id": 17,
+      "file": "tcp_17.csv",
+      "source_file": "cycle_17.csv",
+      "rows": 124,
+      "contact_frames": 30,
+      "mean_tip_mm": [
+        794.2191993133755,
+        -209.0701635653804,
+        775.6998949444023
+      ],
+      "residual_mm": 1.2177512758996067,
+      "loo_mm": 1.287595101842178
+    },
+    {
+      "id": 18,
+      "file": "tcp_18.csv",
+      "source_file": "cycle_18.csv",
+      "rows": 112,
+      "contact_frames": 32,
+      "mean_tip_mm": [
+        793.3532206894703,
+        -211.79226268751125,
+        775.5746034904475
+      ],
+      "residual_mm": 2.47381671527711,
+      "loo_mm": 2.6797323764781895
+    },
+    {
+      "id": 19,
+      "file": "tcp_19.csv",
+      "source_file": "cycle_19.csv",
+      "rows": 107,
+      "contact_frames": 20,
+      "mean_tip_mm": [
+        794.5872820874931,
+        -210.9295952535968,
+        775.7968619394329
+      ],
+      "residual_mm": 1.2791876888961622,
+      "loo_mm": 1.3922408667327788
+    },
+    {
+      "id": 20,
+      "file": "tcp_20.csv",
+      "source_file": "cycle_20.csv",
+      "rows": 111,
+      "contact_frames": 35,
+      "mean_tip_mm": [
+        795.2764204596386,
+        -211.1103827097411,
+        775.7519391488723
+      ],
+      "residual_mm": 1.6045164057655221,
+      "loo_mm": 1.6825795580773721
+    },
+    {
+      "id": 21,
+      "file": "tcp_21.csv",
+      "source_file": "cycle_21.csv",
+      "rows": 134,
+      "contact_frames": 41,
+      "mean_tip_mm": [
+        793.7152448703036,
+        -209.31541744023772,
+        776.5780975261713
+      ],
+      "residual_mm": 1.0499428362807441,
+      "loo_mm": 1.079443892681647
+    },
+    {
+      "id": 22,
+      "file": "tcp_22.csv",
+      "source_file": "cycle_22.csv",
+      "rows": 85,
+      "contact_frames": 21,
+      "mean_tip_mm": [
+        794.8018912946457,
+        -210.6924522472046,
+        777.0830073179471
+      ],
+      "residual_mm": 1.0058488571562973,
+      "loo_mm": 1.0476542173478935
+    },
+    {
+      "id": 23,
+      "file": "tcp_23.csv",
+      "source_file": "cycle_23.csv",
+      "rows": 131,
+      "contact_frames": 50,
+      "mean_tip_mm": [
+        793.8895554581388,
+        -209.413077235724,
+        776.2666280141608
+      ],
+      "residual_mm": 0.8882414828265175,
+      "loo_mm": 0.9149185984128848
+    },
+    {
+      "id": 24,
+      "file": "tcp_24.csv",
+      "source_file": "cycle_24.csv",
+      "rows": 100,
+      "contact_frames": 26,
+      "mean_tip_mm": [
+        793.4017556362602,
+        -212.09919919024213,
+        776.5227449782543
+      ],
+      "residual_mm": 2.522515470402354,
+      "loo_mm": 2.5846237984531997
+    },
+    {
+      "id": 25,
+      "file": "tcp_25.csv",
+      "source_file": "cycle_25.csv",
+      "rows": 94,
+      "contact_frames": 25,
+      "mean_tip_mm": [
+        795.4005312770506,
+        -209.63603838635638,
+        776.527054132011
+      ],
+      "residual_mm": 0.837116402245414,
+      "loo_mm": 0.862529887567058
+    },
+    {
+      "id": 26,
+      "file": "tcp_26.csv",
+      "source_file": "cycle_26.csv",
+      "rows": 94,
+      "contact_frames": 24,
+      "mean_tip_mm": [
+        794.2914949531,
+        -210.16032256815592,
+        775.6611485552044
+      ],
+      "residual_mm": 0.960864313785429,
+      "loo_mm": 0.9933444709672301
+    },
+    {
+      "id": 27,
+      "file": "tcp_27.csv",
+      "source_file": "cycle_27.csv",
+      "rows": 94,
+      "contact_frames": 30,
+      "mean_tip_mm": [
+        795.6972565864294,
+        -210.7000310923108,
+        777.2849753253234
+      ],
+      "residual_mm": 1.566422403713043,
+      "loo_mm": 1.612955038719585
+    },
+    {
+      "id": 28,
+      "file": "tcp_28.csv",
+      "source_file": "cycle_28.csv",
+      "rows": 106,
+      "contact_frames": 25,
+      "mean_tip_mm": [
+        794.2340618961396,
+        -209.8389529655208,
+        775.6356214832832
+      ],
+      "residual_mm": 0.9640359434202018,
+      "loo_mm": 0.9963544766494651
+    },
+    {
+      "id": 29,
+      "file": "tcp_29.csv",
+      "source_file": "cycle_29.csv",
+      "rows": 96,
+      "contact_frames": 22,
+      "mean_tip_mm": [
+        794.982285418392,
+        -209.43055566763368,
+        777.40806104501
+      ],
+      "residual_mm": 1.0603823708354287,
+      "loo_mm": 1.108911282789524
+    },
+    {
+      "id": 30,
+      "file": "tcp_30.csv",
+      "source_file": "cycle_30.csv",
+      "rows": 94,
+      "contact_frames": 20,
+      "mean_tip_mm": [
+        794.6090798235057,
+        -209.58364217559946,
+        776.0008851254554
+      ],
+      "residual_mm": 0.6033431321498522,
+      "loo_mm": 0.6554998451912468
+    },
+    {
+      "id": 31,
+      "file": "tcp_31.csv",
+      "source_file": "cycle_31.csv",
+      "rows": 91,
+      "contact_frames": 21,
+      "mean_tip_mm": [
+        793.8352041741236,
+        -208.2437487648033,
+        776.1443482942059
+      ],
+      "residual_mm": 1.8452842651227672,
+      "loo_mm": 1.9541598319715803
+    },
+    {
+      "id": 32,
+      "file": "tcp_32.csv",
+      "source_file": "cycle_32.csv",
+      "rows": 94,
+      "contact_frames": 34,
+      "mean_tip_mm": [
+        793.4160751167457,
+        -210.15005717216536,
+        775.6405509377939
+      ],
+      "residual_mm": 1.5031014346868428,
+      "loo_mm": 1.5726744002228903
+    },
+    {
+      "id": 33,
+      "file": "tcp_33.csv",
+      "source_file": "cycle_33.csv",
+      "rows": 96,
+      "contact_frames": 23,
+      "mean_tip_mm": [
+        793.1028257731049,
+        -211.79337129294277,
+        776.586266889793
+      ],
+      "residual_mm": 2.43057502839012,
+      "loo_mm": 2.539662858298007
+    },
+    {
+      "id": 34,
+      "file": "tcp_34.csv",
+      "source_file": "cycle_34.csv",
+      "rows": 96,
+      "contact_frames": 23,
+      "mean_tip_mm": [
+        795.1790617781784,
+        -212.0178121755388,
+        778.1691515008823
+      ],
+      "residual_mm": 2.758067237792623,
+      "loo_mm": 2.890151512873429
+    },
+    {
+      "id": 35,
+      "file": "tcp_35.csv",
+      "source_file": "cycle_35.csv",
+      "rows": 88,
+      "contact_frames": 27,
+      "mean_tip_mm": [
+        795.8679244193388,
+        -209.31730401286563,
+        777.5880534567286
+      ],
+      "residual_mm": 1.7466706565682344,
+      "loo_mm": 1.884145892085633
+    },
+    {
+      "id": 36,
+      "file": "tcp_36.csv",
+      "source_file": "cycle_36.csv",
+      "rows": 87,
+      "contact_frames": 28,
+      "mean_tip_mm": [
+        793.3898085872326,
+        -208.7657722472788,
+        777.1474165238482
+      ],
+      "residual_mm": 1.7573322260338597,
+      "loo_mm": 1.816328567406158
+    },
+    {
+      "id": 37,
+      "file": "tcp_37.csv",
+      "source_file": "cycle_37.csv",
+      "rows": 82,
+      "contact_frames": 18,
+      "mean_tip_mm": [
+        793.0992059563882,
+        -210.40249242483145,
+        775.6172567991025
+      ],
+      "residual_mm": 1.8308509468276113,
+      "loo_mm": 1.9689965987737066
+    },
+    {
+      "id": 38,
+      "file": "tcp_38.csv",
+      "source_file": "cycle_38.csv",
+      "rows": 76,
+      "contact_frames": 19,
+      "mean_tip_mm": [
+        792.5996555597117,
+        -209.00211717607303,
+        775.4102420080311
+      ],
+      "residual_mm": 2.4526198000657646,
+      "loo_mm": 2.563413443623943
+    },
+    {
+      "id": 39,
+      "file": "tcp_39.csv",
+      "source_file": "cycle_39.csv",
+      "rows": 97,
+      "contact_frames": 19,
+      "mean_tip_mm": [
+        793.3177513737606,
+        -210.07928090930682,
+        773.9753362336828
+      ],
+      "residual_mm": 2.862323354430702,
+      "loo_mm": 3.1057430334657345
+    },
+    {
+      "id": 40,
+      "file": "tcp_40.csv",
+      "source_file": "cycle_40.csv",
+      "rows": 74,
+      "contact_frames": 19,
+      "mean_tip_mm": [
+        795.3964029712353,
+        -209.6498964873563,
+        777.162557391776
+      ],
+      "residual_mm": 1.0448961927302398,
+      "loo_mm": 1.1383257095726045
+    }
+  ]
+}

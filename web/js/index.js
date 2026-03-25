@@ -11,7 +11,7 @@ import MapView         from './map-view.js';
 import CameraView      from './camera-view.js?v=20261108-float';
 import DataJoints       from './data-joints.js?v=20261108-access';
 import DataCoords       from './data-coords.js?v=20261207-pose';
-import DataTools        from './data-tools.js?v=20261207-sidebar';
+import DataTools        from './data-tools.js?v=20261222-wrench';
 import DataMapPoints    from './data-map-points.js?v=20261108-access';
 import SynchroView      from './synchro.js';
 import ChassisControl  from './chassis-control.js?v=20261113-point-source';

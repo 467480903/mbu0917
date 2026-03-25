@@ -4,7 +4,7 @@ export default {
     name: 'DataTools',
     props: { canManage: { type: Boolean, default: false } },
     data() {
-        return { items: [], active: {}, selected: '', useSide: 'left', error: '', busy: false,
+        return { offlineTip: null, items: [], active: {}, selected: '', useSide: 'left', error: '', busy: false,
             dialog: false, name: '', side: 'left', samples: [null, null, null, null],
             step: 0.005, angle: 1, saved: false,
             axes: ['x', 'y', 'z', 'rx', 'ry', 'rz'], timer: null };
@@ -49,7 +49,16 @@ export default {
         },
         format(value) { return ['x','y','z','rx','ry','rz'].map(k => `${k}: ${Number(value[k]).toFixed(4)}`).join('  '); }
     },
-    mounted() { this.refresh(); this.timer = setInterval(() => { if (!this.busy) this.refresh(); }, 5000); },
+    mounted() {
+        fetch('./frecord_tcp.json', {cache: 'no-store'})
+            .then(r => r.ok ? r.json() : null)
+            .then(t => {
+                if (t?.frame === 'screwdriver_tip' && t.parent === 'arm_r_end_link' &&
+                    t.offset_mm?.length === 3 && t.offset_mm.every(Number.isFinite) &&
+                    Number.isFinite(t.metrics?.rms_mm) && t.cycles?.length === 40) this.offlineTip = t;
+            })
+            .catch(() => { this.offlineTip = null; });
+        this.refresh(); this.timer = setInterval(() => { if (!this.busy) this.refresh(); }, 5000); },
     beforeUnmount() { clearInterval(this.timer); },
     template: `
       <div class="panel djc-panel">
@@ -65,6 +74,12 @@ export default {
             </tr></tbody>
           </table>
           <p style="padding:12px">当前使用：左手 {{active.left || '—'}} / 右手 {{active.right || '—'}}。使用仅切换示教 TCP，不触发运动。</p>
+          <section v-if="offlineTip" data-offline-tip style="margin:0 12px 12px;padding:12px 16px;border:1px solid #8cafbe;border-radius:8px;line-height:1.8">
+            <strong>右手螺丝批 TCP · 离线估计</strong>
+            <a href="./frecord_play.html" style="margin-left:16px;color:inherit;text-decoration:underline" target="_blank" rel="noopener">查看 40 段轨迹</a>
+            <div>相对右臂法兰 (mm)　<span v-for="(n,i) in offlineTip.offset_mm" :key="i">{{'XYZ'[i]}} {{n.toFixed(2)}}　</span>接触点 RMS {{offlineTip.metrics.rms_mm.toFixed(2)}} mm</div>
+            <div>仅供回放。工具 +Z 沿原法兰 +Y，绕法兰 X 旋转 −90°，实际轴向未独立标定。此项不参与示教控制。</div>
+          </section>
           <p role="status" style="padding:12px">{{error}}</p>
         </div>
         <div class="djc-actionbar" style="display:flex;justify-content:flex-end;gap:8px;padding:12px">

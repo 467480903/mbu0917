@@ -1,5 +1,3 @@
 [Apriltag] 初始化完成
 [Apriltag] 独立服务已启动，MQTT=localhost:1883
 [Apriltag] 已订阅 /humanoid/apriltag/request/
-[Apriltag] kHeadColor-20261208_153708_555.jpg: 检测到 1 个标签
-[Apriltag] kHeadColor-20261208_154406_820.jpg: 检测到 1 个标签

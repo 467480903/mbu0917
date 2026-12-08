@@ -49,6 +49,9 @@ class G2:
     SYNC_REQUEST = "/humanoid/sync/request/"
     SYNC_RESPONSE = "/humanoid/sync/response/"
     SYNC_DATA = "/humanoid/sync/data/"
+    VISION_REQUEST = "/humanoid/vision/calibration/request"
+    VISION_RESPONSE = "/humanoid/vision/calibration/response"
+    QR_CORRECTION_MODES = {"2图5采": "_qr_correct_two_tags_five_samples"}
     DONE = "/humanoid/done/"
 
     def __init__(
@@ -98,7 +101,7 @@ class G2:
         for topic in (
             self.BASE_RESPONSE, self.JOINT_RESPONSE, self.POSE_RESPONSE,
             self.EE_RESPONSE, self.TTS_RESPONSE, self.CAMERA_RESPONSE, self.DB_RESPONSE,
-            self.SYNC_RESPONSE, self.SYNC_DATA, self.DONE,
+            self.SYNC_RESPONSE, self.SYNC_DATA, self.VISION_RESPONSE, self.DONE,
         ):
             client.subscribe(topic, qos=2)
         self._connected.set()
@@ -110,6 +113,8 @@ class G2:
             return
         expected = self._expected
         if expected is None or message.topic not in expected["topics"]:
+            return
+        if message.topic == self.VISION_RESPONSE and (getattr(message, "retain", False) or payload.get("time") != expected["time"]):
             return
         if payload.get("cmd") != expected["cmd"]:
             return
@@ -155,6 +160,10 @@ class G2:
                     raise ResponseTimeoutError(f"等待 {cmd} 反馈超时")
                 response = self._response or {}
                 if response.get("success") is False or response.get("result") is False:
+                    if topic == self.VISION_REQUEST:
+                        error = G2Error("二维码纠正失败：" + str(response.get("error", "未知错误")))
+                        error.details = response
+                        raise error
                     raise G2Error(f"服务层执行失败: {response}")
                 return response
             finally:
@@ -342,8 +351,32 @@ class G2:
                                      variable_type="left", timeout=timeout)
 
     def 右手坐标姿态运动(self, 右手坐标姿态变量, 末端线速度=None, 末端角速度=None, timeout=None):
+        if isinstance(右手坐标姿态变量, dict):
+            return self._right_pose_target(右手坐标姿态变量, 末端线速度, 末端角速度, timeout)
         return self._database_motion("movePosition", 右手坐标姿态变量,
                                      linear_speed=末端线速度, angular_speed=末端角速度, timeout=timeout)
+
+    def _right_pose_target(self, target, linear_speed, angular_speed, timeout):
+        """接受基座系右法兰 position(m)/orientation(xyzw)，等待运动完成。"""
+        import math
+        if target.get("side", "right") != "right" or target.get("frame", "base_link") != "base_link" or target.get("controlled_point", "flange") != "flange":
+            raise ValueError("右手目标必须为基座系右法兰坐标")
+        for key, size in (("position", 3), ("orientation", 4)):
+            values = target.get(key)
+            if not isinstance(values, (list, tuple)) or len(values) != size or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in values
+            ):
+                raise ValueError("右手目标坐标无效：" + key)
+        if abs(sum(v*v for v in target["orientation"])-1) > .001:
+            raise ValueError("右手目标四元数必须归一化")
+        speed = .01 if linear_speed is None else self._validate_number("末端线速度", linear_speed)
+        if not math.isfinite(speed) or speed <= 0:
+            raise ValueError("末端线速度必须为有限正数")
+        if angular_speed is not None:
+            raise ValueError("直接坐标运动暂不支持独立设置末端角速度")
+        return self._wait_motion_done(self.POSE_REQUEST,
+            {"cmd": "right", "position": list(target["position"]),
+             "orientation": list(target["orientation"]), "speed": speed}, "pose", timeout)
 
     def 单关节运动(self, 关节名称, 目标角度, 角速度=None, timeout=None):
         payload = {"cmd": "single_joint", "name": str(关节名称),
@@ -414,6 +447,49 @@ class G2:
             {self.SYNC_RESPONSE}, "setData", name=str(变量名称), timeout=timeout,
         )
         return True
+
+    def 二维码纠正(self, 模式="2图5采", 方案=None, timeout=None):
+        """按已保存方案拍照纠正，仅返回基座系法兰目标，不运动。
+
+        position: 米；orientation: xyzw 四元数；xyz_mm: 毫米；
+        rxyz_deg: 度（R=Rz·Ry·Rx）。失败抛出异常，不返回旧坐标。
+        2图5采：使用双 AprilTag、五次采样保存的方案，本次拍两帧。
+        """
+        if not isinstance(模式, str) or 模式 not in self.QR_CORRECTION_MODES:
+            raise ValueError("不支持的二维码纠正模式；当前支持：" + "、".join(self.QR_CORRECTION_MODES))
+        if not isinstance(方案, str) or not 方案.strip():
+            raise ValueError("方案必须是已保存标定的名称")
+        return getattr(self, self.QR_CORRECTION_MODES[模式])(方案, timeout)
+
+    def _vision_request(self, cmd, timeout=None, **values):
+        return self._publish_and_wait(
+            self.VISION_REQUEST,
+            {"cmd": cmd, "time": "runtime-vision-" + uuid.uuid4().hex, **values},
+            {self.VISION_RESPONSE}, cmd, timeout=timeout,
+        )
+
+    def _qr_correct_two_tags_five_samples(self, name, timeout):
+        listing = self._vision_request("list", timeout)
+        matches = [item for item in listing.get("items", []) if item.get("name") == name]
+        if len(matches) != 1:
+            raise G2Error("标定方案不存在或名称不唯一：" + name)
+        side = matches[0].get("side")
+        if side not in ("left", "right"):
+            raise G2Error("标定方案手臂信息无效：" + name)
+        response = self._vision_request("test", timeout, name=name, side=side)
+        target = response.get("target")
+        if not isinstance(target, dict):
+            raise G2Error("二维码纠正返回的目标坐标无效")
+        import math
+        for key, length in (("position", 3), ("orientation", 4), ("xyz_mm", 3), ("rxyz_deg", 3)):
+            values = target.get(key)
+            if not isinstance(values, (list, tuple)) or len(values) != length or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in values
+            ):
+                raise G2Error("二维码纠正返回的目标坐标无效：" + key)
+        return {**target, "mode": "2图5采", "scheme": name, "side": side,
+                "frame": "base_link", "controlled_point": "flange",
+                "quality": response.get("quality", {})}
 
     def close(self):
         client, self._client = self._client, None

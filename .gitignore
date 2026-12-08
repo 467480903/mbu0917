@@ -27,3 +27,11 @@ service2/logs/
 .speed-backup-20260325_040721/
 runtime2/grasp_debug/
 service2/logs/*.log
+service2/logs/web_server.log
+service2/logs/web_server.pid
+service2/logs/apriltag_server.log
+service2/logs/apriltag_server.pid
+service2/logs/humanoid_server.log
+service2/logs/humanoid_server.pid
+service2/logs/runtime_server.pid
+runtime2/main.py

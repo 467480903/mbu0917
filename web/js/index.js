@@ -8,7 +8,7 @@ import TeachJoints     from './teach-joints.js?v=20261108-access';
 import TeachCoords     from './teach-coords.js?v=20261207-pose';
 import ProgramView     from './program-view.js?v=20261207-help';
 import MapView         from './map-view.js';
-import CameraView      from './camera-view.js?v=20261208-images';
+import CameraView      from './camera-view.js?v=20261208-joint-reference';
 import DataJoints       from './data-joints.js?v=20261108-access';
 import DataCoords       from './data-coords.js?v=20261207-pose';
 import DataTools        from './data-tools.js?v=20261207-sidebar';

@@ -1,6 +1,6 @@
 import { mqttClient } from './mqtt-client.js';
 
-import VisionCalibration from './vision-calibration.js?v=20261208-images';
+import VisionCalibration from './vision-calibration.js?v=20261208-joint-reference';
 
 const CAMERA_NAMES = [
     ['kHeadColor', '头部RGB'], ['kHeadDepth', '头部深度'],

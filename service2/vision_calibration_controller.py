@@ -1,4 +1,5 @@
 """双 AprilTag 五次示教会话；复用主服务 GDK、相机和运动控制器。"""
+import base64
 import hashlib
 import json
 import os
@@ -61,18 +62,31 @@ class VisionCalibrationController:
     @staticmethod
     def _fixed(reference, now, tolerance=.005):
         if set(reference)!=set(now) or any(abs(reference[k]-now[k])>tolerance for k in reference):
-            raise ValueError('头部或腰腿角度改变，请恢复标定姿态或重新开始标定')
+            error = ValueError('头部或腰腿角度改变，请按下表恢复标定姿态或重新开始标定')
+            error.joint_comparison = {
+                'tolerance_deg': float(np.degrees(tolerance)),
+                'rows': [{'joint': k, 'reference_deg': float(np.degrees(reference[k])),
+                          'current_deg': float(np.degrees(now[k])) if k in now else None,
+                          'delta_deg': float(np.degrees(now[k]-reference[k])) if k in now else None,
+                          'exceeded': k not in now or abs(now[k]-reference[k]) > tolerance}
+                         for k in reference]}
+            raise error
 
     def _observe(self, side, fixed):
         first = self._snapshot(side)
         self._fixed(fixed,first['fixed_joints'])
         frames = []
+        self._diagnostic = {"frames": frames}
         for _ in range(2):
             if self.should_stop():
                 raise ValueError('急停状态下不采样')
             filename = self.camera.capture('kHeadColor')
             if not filename:
                 raise ValueError('头部相机拍照失败')
+            # Keep the captured JPEG even if the detector crashes or times out.
+            frame = {'file': filename, 'tags': {}, 'resolution': [640, 400],
+                     'rgb_image': base64.b64encode((Path(self.camera.image_save_dir)/filename).read_bytes()).decode('ascii')}
+            frames.append(frame)
             env = dict(os.environ); env.pop('PYTHONPATH',None)
             result = subprocess.run([str(self.root/'.venv-apriltag/bin/python'),str(self.root/'service2/vision_detect.py'),
                          str(Path(self.camera.image_save_dir)/filename)],capture_output=True,text=True,timeout=15,env=env)
@@ -80,9 +94,9 @@ class VisionCalibrationController:
                 detected = json.loads(result.stdout.strip().splitlines()[-1])
             except Exception as exc:
                 raise ValueError('双标签识别子进程失败：'+result.stderr[-300:]) from exc
+            frame.update(detected)
             if result.returncode or not detected.get('success'):
                 raise ValueError(detected.get('error','标签识别失败'))
-            frames.append({'file':filename,**detected})
             time.sleep(.15)
         last = self._snapshot(side)
         self._fixed(first['fixed_joints'],last['fixed_joints'],.003)
@@ -143,6 +157,7 @@ class VisionCalibrationController:
         session=self._session(sid,side)
         if any(x is None for x in session['samples']):
             raise ValueError('请先完成五次采样')
+        self._diagnostic = {'frames': [f for sample in session['samples'] for f in sample.get('frames', [])]}
         solved=G.solve(session['samples'])
         record={**solved,'schema':1,'name':name,'side':side,'created_at':time.time(),
                 'fixed':session['fixed'],'fingerprint':session['fingerprint'],'samples':session['samples'],
@@ -213,7 +228,19 @@ class VisionCalibrationController:
             raise ValueError('运动已下发但反馈未达目标：%.2f mm / %.2f°' % (mm,deg))
         return {'actual':G.pose(actual),'arrival_mm':mm,'arrival_deg':deg}
 
-    def dispatch(self,payload):
+    def dispatch(self, payload):
+        with self.lock:
+            self._diagnostic = None
+            try:
+                return self._dispatch(payload)
+            except Exception as exc:
+                if self._diagnostic and self._diagnostic.get('frames'):
+                    exc.vision_diagnostic = {**self._diagnostic, 'error': str(exc)}
+                raise
+            finally:
+                self._diagnostic = None
+
+    def _dispatch(self,payload):
         with self.lock:
             cmd,side=payload.get('cmd'),payload.get('side')
             if cmd=='list': return self.list_files()

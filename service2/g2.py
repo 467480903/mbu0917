@@ -287,6 +287,12 @@ class ServiceApplication:
             response['success'] = True
         except Exception as exc:
             response['error'] = str(exc)
+            comparison = getattr(exc, 'joint_comparison', None)
+            if comparison:
+                response['joint_comparison'] = comparison
+            diagnostic = getattr(exc, 'vision_diagnostic', None)
+            if diagnostic:
+                response['diagnostic'] = diagnostic
         self._publish('/humanoid/vision/calibration/response', response)
 
     def _handle_tools(self, payload):

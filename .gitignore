@@ -26,3 +26,4 @@ image/llm/
 service2/logs/
 .speed-backup-20260325_040721/
 runtime2/grasp_debug/
+service2/logs/*.log

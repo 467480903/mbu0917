@@ -1,4 +1,4 @@
-#!/data/wxf/mbu0917/.venv-apriltag/bin/python
+#!/data/mbu0917/.venv-apriltag/bin/python
 # -*- coding: utf-8 -*-
 import re
 import sys

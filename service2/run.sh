@@ -49,7 +49,6 @@ APRILTAG_PATH="$RUN_DIR/apriltag.py"
 LLM_PATH="$RUN_DIR/llm.py"
 LLM_PYTHON="$PROJECT_DIR/.venv-llm/bin/python"
 APRILTAG_PYTHON="$PROJECT_DIR/.venv-apriltag/bin/python"
-APRILTAG_PYTHONPATH="/home/agi/.local/lib/python3.10/site-packages"
 RUNTIME_PATH="$PROJECT_DIR/runtime2/run.py"
 RUNTIME_WORK_DIR="/data"
 cd "$RUN_DIR" || exit 1
@@ -310,7 +309,11 @@ start_service() {
             echo "[run.sh] ❌ 文件不存在: $APRILTAG_PATH" >&2
             return 1
         fi
-        (cd "$RUN_DIR" && exec nohup setsid env PYTHONPATH="$APRILTAG_PYTHONPATH" \
+        if ! env -u PYTHONPATH "$APRILTAG_PYTHON" -c 'import cv2, numpy, paho.mqtt.client; from pyapriltags import Detector; Detector(families="tag36h11")'; then
+            echo "[run.sh] ❌ AprilTag 依赖检查失败；请用 $APRILTAG_PYTHON -m pip install -r $RUN_DIR/requirements-apriltag.txt" >&2
+            return 1
+        fi
+        (cd "$RUN_DIR" && exec nohup setsid env -u PYTHONPATH PYTHONUNBUFFERED=1 \
             "$APRILTAG_PYTHON" "$APRILTAG_PATH" </dev/null >"$log_file" 2>&1) &
     elif [[ "$name" == llm_server ]]; then
         [[ -x "$LLM_PYTHON" && -f "$LLM_PATH" ]] || return 1
@@ -365,7 +368,11 @@ start_service() {
         sleep 1
     done
 
-    echo "[run.sh] ❌ $name 启动验证失败（进程身份、独立 SID/PGID 或 8002 监听不符合预期）" >&2
+    if [[ "$name" == web_server ]]; then
+        echo "[run.sh] ❌ $name 启动验证失败（进程身份、SID/PGID 或 8002 监听不符合预期）" >&2
+    else
+        echo "[run.sh] ❌ $name 启动验证失败（进程退出、身份或 SID/PGID 不符合预期；请查看下方日志）" >&2
+    fi
     show_log_tail "$log_file"
     if is_expected_pid "$name" "$pid"; then
         terminate_expected_pid "$name" "$pid" || true

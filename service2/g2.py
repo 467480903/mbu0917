@@ -22,6 +22,7 @@ from pose_controller import PoseController
 from sync_controller import SyncController
 from tool_calibration_controller import ToolCalibrationController
 from tool_geometry import ToolGeometry
+from vision_calibration_controller import VisionCalibrationController
 
 
 class ServiceApplication:
@@ -140,11 +141,12 @@ class ServiceApplication:
             self.client, self.sync_response, self._path("datas"), self.sync_data)
         database.init()
         tools = ToolCalibrationController(database, pose)
+        vision = VisionCalibrationController(pose, joint, camera, self.project_dir, self._path("datas"), self._motion_cancelled)
         sync.load_config()
         self.controllers = {
             "chassis": chassis, "joint": joint, "pose": pose,
             "ee": end_effector, "tts": interaction, "camera": camera,
-            "db": database, "sync": sync, "tools": tools,
+            "db": database, "sync": sync, "tools": tools, "vision": vision,
         }
 
     def _on_connect(self, client, userdata, flags, reason_code, properties=None):
@@ -177,6 +179,7 @@ class ServiceApplication:
             client.subscribe(topic, qos=2)
             print(f"[MQTT] 已订阅 {topic}")
         client.subscribe("/humanoid/camera/+/request", qos=1)
+        client.subscribe("/humanoid/vision/calibration/request", qos=1)
         client.subscribe("/humanoid/tools/request", qos=1)
         self._publish_emergency_status()
         self.controllers["sync"].start_polling()
@@ -189,6 +192,11 @@ class ServiceApplication:
                 raise ValueError("报文必须是 JSON 对象")
         except Exception as exc:
             print(f"[MQTT] 无法解析 {message.topic}: {exc}")
+            return
+        if message.topic == '/humanoid/vision/calibration/request':
+            if not message.retain:
+                payload['_received_at'] = time.monotonic()
+                self.motion_executor.submit(self._dispatch_motion, message.topic, payload, self._motion_epoch)
             return
         parts = message.topic.split("/")
         if message.topic == '/humanoid/tools/request':
@@ -256,14 +264,30 @@ class ServiceApplication:
         self._motion_context.epoch = epoch
         try:
             if self._motion_cancelled():
+                if topic == '/humanoid/vision/calibration/request':
+                    self._publish('/humanoid/vision/calibration/response', {'time': payload.get('time'), 'cmd': payload.get('cmd'), 'success': False, 'error': '急停或任务已取消'})
+                    return
                 self._reject_motion_while_emergency(topic, payload)
                 return
-            if topic == '/humanoid/tools/request':
+            if topic == '/humanoid/vision/calibration/request':
+                self._handle_vision(payload)
+            elif topic == '/humanoid/tools/request':
                 self._handle_tools(payload)
             else:
                 self._dispatch_safely(topic, payload)
         finally:
             del self._motion_context.epoch
+
+    def _handle_vision(self, payload):
+        response = {'cmd': payload.get('cmd'), 'time': payload.get('time'), 'success': False}
+        try:
+            if time.monotonic() - payload['_received_at'] > 5:
+                raise ValueError('请求排队超时，请等待其他操作结束后重新点击')
+            response.update(self.controllers['vision'].dispatch(payload))
+            response['success'] = True
+        except Exception as exc:
+            response['error'] = str(exc)
+        self._publish('/humanoid/vision/calibration/response', response)
 
     def _handle_tools(self, payload):
         response = {'cmd': payload.get('cmd'), 'time': payload.get('time'), 'success': False}

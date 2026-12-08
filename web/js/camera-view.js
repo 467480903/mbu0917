@@ -1,5 +1,7 @@
 import { mqttClient } from './mqtt-client.js';
 
+import VisionCalibration from './vision-calibration.js?v=20261208-images';
+
 const CAMERA_NAMES = [
     ['kHeadColor', '头部RGB'], ['kHeadDepth', '头部深度'],
     ['kHandLeftColor', '左手腕'], ['kHandRightColor', '右手腕'],
@@ -7,12 +9,14 @@ const CAMERA_NAMES = [
 
 export default {
     name: 'CameraView',
+    components: { VisionCalibration },
     props: { active: { type: Boolean, default: false } },
     data() {
         return {
             cameras: CAMERA_NAMES.map(([key, name]) => ({ key, name, image: '',
                 streaming: false, continuous: false, busy: false, method: 'apriltag',
                 analysisBusy: false, message: '未开启', frameAt: 0 })),
+            calibrationOpen: false,
             floating: '', resultCamera: '', results: {}, pending: {},
             onChannel: null, ticker: null, lastConnected: false, now: Date.now(),
             floatBounds: { live: null, result: null }, floatGesture: null,
@@ -48,12 +52,14 @@ export default {
               </select>
               <button @click="analyze(cam)" :disabled="cam.analysisBusy || cam.busy"><ui-icon name="scan"/>{{ cam.analysisBusy ? '识别中' : '识别' }}</button>
             </div>
+            <button v-if="cam.key === 'kHeadColor'" @click="calibrationOpen = true">双 AprilTag 标定</button>
           </div>
           <p class="camera1-message" role="status">{{ cam.message }}</p>
         </article>
       </div>
       <p class="camera1-note">四路独立控制。连续拍照约 0.5 秒/张；LLM 会将所选相机的本次照片上传到硅基流，结果仅供观察。</p>
     </section>
+    <VisionCalibration :open="calibrationOpen" @close="calibrationOpen = false" />
     <Teleport to="body">
       <aside v-if="floatingCamera" ref="liveFloat" class="camera1-float camera1-live" :style="floatStyle('live')" @pointerdown="frontFloat = 'live'" aria-label="悬浮摄像头">
         <header class="camera1-drag" title="拖动标题栏移动窗口" @pointerdown="beginFloat($event, 'live', 'drag')" @pointermove="moveFloat" @pointerup="endFloat" @pointercancel="endFloat" @lostpointercapture="endFloat"><strong>{{ floatingCamera.name }} · 悬浮画面</strong><button @click="floating = ''" aria-label="关闭悬浮画面"><ui-icon name="x"/></button></header>

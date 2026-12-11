@@ -36,12 +36,13 @@ export default {
         <div class="pv-actionbar">
             <div class="pv-stepinfo">
                 <span v-if="currentLine > 0">
-                    当前执行: 第 <span class="step-line-no">{{ currentLine }}</span> 行
+                    {{ running ? '当前执行' : '当前定位' }}: 第 <span class="step-line-no">{{ currentLine }}</span> 行
                     <span class="step-code">{{ codeLines[currentLine - 1] }}</span>
                 </span>
                 <span v-else class="pv-idle">就绪</span>
             </div>
             <div class="program-actions">
+                <button class="program-btn" :disabled="running || !code" @click="openLineLocator"><ui-icon name="crosshair"></ui-icon>代码行定位<span v-if="startLine > 1">（{{ startLine }}）</span></button>
                 <button ref="helpButton" class="program-btn" @click="showFunctionHelp = true"><ui-icon name="program"></ui-icon>函数说明</button>
                 <button v-if="canManage" class="program-btn file-btn" @click="openFileList"><ui-icon name="folder"></ui-icon>文件</button>
                 <button
@@ -92,6 +93,19 @@ export default {
             </div>
         </div>
 
+        <div v-if="showLineLocator" class="save-overlay">
+            <div class="save-dialog" role="dialog" aria-modal="true" aria-label="代码行定位">
+                <h6>代码行定位</h6>
+                <p>定位后，再点击运行从该行开始。输入 1 恢复从头运行。</p>
+                <p>前面的代码不会执行，也不继承上次变量。请确保起始段包含必要的导入、机器人连接和变量初始化；缺少变量会报错。跳过的安全检查和运动步骤不会补执行。</p>
+                <label>起始行 <input type="number" min="1" :max="codeLines.length" v-model.number="lineInput" @keyup.enter="locateLine" /></label>
+                <p role="alert">{{ lineError }}</p>
+                <div class="dialog-btn-bar" style="justify-content:flex-end">
+                    <button class="nav-btn" @click="showLineLocator=false"><ui-icon name="x"></ui-icon>取消</button>
+                    <button class="nav-btn" @click="locateLine"><ui-icon name="crosshair"></ui-icon>定位</button>
+                </div>
+            </div>
+        </div>
         <program-help v-if="showFunctionHelp" @close="showFunctionHelp = false; $refs.helpButton.focus()"></program-help>
         <!-- 文件列表弹窗 -->
         <div v-if="canManage && showFileList" class="save-overlay">
@@ -229,6 +243,10 @@ export default {
             breakpoints: [],
             showFileList: false,
             showFunctionHelp: false,
+            showLineLocator: false,
+            startLine: 1,
+            lineInput: 1,
+            lineError: '',
             programFiles: [],
             selectedFile: '',
             currentFileName: 'main.py',
@@ -604,6 +622,27 @@ export default {
                 console.error('[程序] 删除失败');
             }
         },
+        openLineLocator() {
+            if (this.running) return;
+            this.lineInput = this.startLine;
+            this.lineError = '';
+            this.showLineLocator = true;
+        },
+        locateLine() {
+            if (this.running) { this.lineError = '运行时不能改变起始行'; return; }
+            const n = this.lineInput;
+            if (!Number.isInteger(n) || n < 1 || n > this.codeLines.length) {
+                this.lineError = '请输入有效行号'; return;
+            }
+            const line = this.codeLines[n - 1];
+            if (n > 1 && (!line.trim() || /^\s|^#/.test(line))) {
+                this.lineError = '请选择顶层语句首行，不能选择注释、空行或缩进代码'; return;
+            }
+            this.startLine = n;
+            this.currentLine = n;
+            this.showLineLocator = false;
+            this.$nextTick(() => this.scrollToActiveLine());
+        },
         runProgram() {
             if (this.breakpointPaused) {
                 this.breakpointPaused = false;
@@ -616,7 +655,7 @@ export default {
                 visible: true,
                 type: 'run',
                 title: '确认运行程序',
-                message: `即将运行程序「${this.currentFileName}」，机器人将开始执行动作。\n请确保周围环境安全，确认继续吗？`,
+                message: `即将从第 ${this.startLine} 行运行「${this.currentFileName}」。${this.startLine > 1 ? '\n前序代码和安全检查将跳过，变量不会继承；请确认本段初始化完整、现场状态适合此起点。' : ''}\n机器人可能开始动作，请确保周围环境安全，确认继续吗？`,
                 action: () => this._doRun()
             };
         },
@@ -626,7 +665,12 @@ export default {
             this.pausePending = false;
             this.breakpointPaused = false;
             this.currentLine = 0;
-            mqttClient.publishRuntimeDebug('run', { debug: this.debugEnabled });
+            if (this.startLine > 1) {
+                mqttClient.publishRuntimeDebug('run_from_line', { debug: this.debugEnabled, start_line: this.startLine, source: this.code });
+            } else {
+                mqttClient.publishRuntimeDebug('run', { debug: this.debugEnabled });
+            }
+            this.startLine = 1;
             console.log('[程序] 已启动运行，调试:', this.debugEnabled);
             this._runTimer = setTimeout(() => {
                 this.running = false;
@@ -675,6 +719,7 @@ export default {
         },
         onCodes(data) {
             if (data && data.code !== undefined) {
+                if (this.code !== data.code) { this.startLine = 1; this.showLineLocator = false; }
                 this.code = data.code;
                 console.log('[程序] 已加载代码', data.code.length, '字符');
             }
@@ -725,7 +770,7 @@ export default {
                 return;
             }
 
-            if (command === 'run') {
+            if (command === 'run' || command === 'run_from_line') {
                 if (state === 'running') {
                     this.running = true;
                     this.paused = false;
@@ -758,6 +803,9 @@ export default {
                 this.pausePending = false;
             }
 
+            if (state === 'error' && (command === 'run' || command === 'run_from_line')) {
+                alert('程序执行失败：' + (data.error || '未知错误'));
+            }
             if (finished) {
                 console.log(`[程序] ${command} 已结束: ${state}`);
             }

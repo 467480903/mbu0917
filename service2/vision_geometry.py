@@ -94,9 +94,9 @@ class VisionGeometry:
             raise ValueError('两标签相对布局偏差 %.2f mm / %.2f°（容差 22 mm / 6°），请检查固定位置或识别稳定性' % (mm, deg))
         predictions = [cls.matrix(observation['camera_base']) @ cls.matrix(tags[k]['transform']) @ cls.matrix(model['targets'][k]) for k in ('3','4')]
         mm, deg = cls.difference(*predictions)
-        if mm > 15 or deg > 6:
-            raise ValueError('两码预测不一致：%.2f mm / %.2f°' % (mm,deg))
-        target, _ = cls.mean(predictions)
+        if mm > 22 or deg > 6:
+            raise ValueError('两码预测不一致：%.2f mm / %.2f°（容差 22 mm / 6°）' % (mm,deg))
+        target, _ = cls.mean(predictions, mm=11., deg=4.)
         return target, {'pair_mm': mm, 'pair_deg': deg}
 
     @staticmethod

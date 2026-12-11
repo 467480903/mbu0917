@@ -61,7 +61,10 @@ class ChassisController:
         self._battery_last_read = 0.0
         self._battery_interval = 5.0
         self._is_mapping = False
-        self._chassis_mode = -1  # -1=未申请, 0=Ackermann, 1=蟹行
+        self._relative_lock = threading.RLock()
+        self._relative_cancel = threading.Event()
+        self._relative_thread = None
+        self._relative_tasks = {}
         
         # 导航任务状态码
         self._task_states = {
@@ -82,8 +85,7 @@ class ChassisController:
     
     def _on_exit(self, *_):
         print("\n[底盘] 收到退出信号，停止机器人...")
-        self._stop_chassis()
-        self._cancel_navi()
+        self.stop()
         sys.exit(0)
     
     # ── 工具函数（不嵌套，直接调用 GDK）────────────────────
@@ -102,13 +104,6 @@ class ChassisController:
                 time.sleep(0.3)
         except Exception:
             pass
-    
-    def _request_chassis(self, mode):
-        """申请底盘控制权"""
-        if self._chassis_mode != mode:
-            self.pnc.request_chassis_control(mode)
-            time.sleep(0.3)
-            self._chassis_mode = mode
     
     def _make_twist(self, vx=0.0, vy=0.0, wz=0.0):
         """创建 Twist 消息"""
@@ -557,6 +552,8 @@ class ChassisController:
             print("[底盘] 急停已按下，拒绝相对运动")
             return False
 
+        self._check_relative_idle()
+
         # 转换单位：毫米 → 米，度 → 弧度
         dx = x_mm / 1000.0
         dy = y_mm / 1000.0
@@ -606,6 +603,7 @@ class ChassisController:
         timeout : float
             超时时间（秒）
         """
+        self._check_relative_idle()
         pos = point["position"]
         ori = point["orientation"]
         name = point.get("name", "")
@@ -689,6 +687,13 @@ class ChassisController:
     def stop(self):
         """停止底盘运动"""
         print("[底盘] 停止")
+        with self._relative_lock:
+            self._relative_cancel.set()
+        worker = self._relative_thread
+        if worker is not None and worker is not threading.current_thread():
+            worker.join(timeout=5)
+            if worker.is_alive():
+                raise RuntimeError("相对运动线程未能停止")
         self._cancel_navi()
         self._stop_chassis()
         self._wait_stop()
@@ -697,7 +702,9 @@ class ChassisController:
     def set_emergency_stop(self, pressed):
         """设置软急停状态。按下时立即取消导航并下发零速。"""
         if pressed:
-            self._emergency_pressed.set()
+            with self._relative_lock:
+                self._emergency_pressed.set()
+                self._relative_cancel.set()
             self._cancel_navi()
             self._stop_chassis()
             print("[底盘] 急停信号已下发")
@@ -706,153 +713,179 @@ class ChassisController:
             print("[底盘] 急停状态已松开")
         return True
     
-    def relative2_move(self, x_mm, y_mm, rotate_deg, vel_line=0.25, vel_rotate_deg=10.0, timeout=60.0):
-        """相对运动2（带速度参数，使用 move_chassis）
-        
-        实现要点：
-          1. 计算当前位置到目标位置的斜率和目标角度
-          2. 执行转角运动（角速度 vel_rotate）
-          3. 蟹行直线运动（分12段：前4段加速，中4段匀速，后4段减速）
-          4. 到达后再执行最终转角
-        
-        Parameters
-        ----------
-        x_mm : float
-            x 方向位移（毫米）
-        y_mm : float
-            y 方向位移（毫米）
-        rotate_deg : float
-            最终旋转角度（度）
-        vel_line : float
-            线速度（米/秒）
-        vel_rotate_deg : float
-            角速度（度/秒）
-        timeout : float
-            超时时间（秒）
-        """
-        if self._emergency_pressed.is_set():
-            print("[底盘] 急停已按下，拒绝相对运动")
-            return False
+    def _check_relative_idle(self):
+        worker = self._relative_thread
+        if worker is not None and worker.is_alive() and worker is not threading.current_thread():
+            raise RuntimeError("底盘相对运动正在执行，请等待完成或停止")
 
-        # 转换单位
-        dx = x_mm / 1000.0  # 米
-        dy = y_mm / 1000.0  # 米
-        final_yaw = math.radians(rotate_deg)
-        wz = math.radians(vel_rotate_deg)  # rad/s
-        
-        # 无位移无旋转
-        if abs(dx) < 0.001 and abs(dy) < 0.001 and abs(final_yaw) < 0.001:
-            return True
-        
-        print(f"[底盘] 相对运动2: dx={dx:+.3f}m dy={dy:+.3f}m yaw={rotate_deg:+.1f}°")
-        
-        current = self._get_current_pose()
-        start_time = time.time()
-        
+    @staticmethod
+    def _validate_relative(x_mm, y_mm, rotate_deg, vel_line, vel_rotate_deg, timeout):
+        values = (x_mm, y_mm, rotate_deg, vel_line, vel_rotate_deg, timeout)
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in values):
+            raise ValueError("相对运动参数必须为有限数值")
+        if min(vel_line, vel_rotate_deg, timeout) <= 0:
+            raise ValueError("线速度、角速度和超时必须大于零")
+
+    def start_relative2(self, task_id, x_mm, y_mm, rotate_deg,
+                        vel_line=0.25, vel_rotate_deg=10.0, timeout=120.0):
+        """接受任务并启动后台线程；任务编号用于重试去重和完成查询。"""
+        if not isinstance(task_id, str) or not task_id:
+            raise ValueError("缺少相对运动任务编号")
+        self._validate_relative(x_mm, y_mm, rotate_deg, vel_line, vel_rotate_deg, timeout)
+        args = (x_mm, y_mm, rotate_deg, vel_line, vel_rotate_deg, timeout)
+        with self._relative_lock:
+            previous = self._relative_tasks.get(task_id)
+            if previous is not None:
+                if previous["args"] != args:
+                    raise ValueError("任务编号已被其他参数使用")
+                return True
+            self._check_relative_idle()
+            if self._emergency_pressed.is_set():
+                raise RuntimeError("急停已按下")
+            state, _, _ = self._task_state()
+            if state not in self._done_states and state != 0:
+                raise RuntimeError("底盘导航尚未结束")
+            task = {"args": args, "done": threading.Event(), "error": None}
+            self._relative_cancel.clear()
+            self._relative_tasks[task_id] = task
+            self._relative_thread = threading.Thread(
+                target=self._run_relative2, args=(task,), name="relative-base", daemon=True)
+            try:
+                self._relative_thread.start()
+            except Exception as exc:
+                task["error"] = str(exc)
+                task["done"].set()
+                self._relative_thread = None
+                raise
+        return True
+
+    def _run_relative2(self, task):
         try:
-            # 第一步：转向目标方向
-            if abs(dx) > 0.001 or abs(dy) > 0.001:
-                target_angle = math.atan2(dy, dx)
-                yaw_diff = self._normalize_angle(target_angle - current["yaw"])
-                
-                if abs(yaw_diff) > 0.02:  # > 1度
-                    print(f"[底盘] 转向目标方向: {math.degrees(yaw_diff):.1f}°")
-                    self._rotate_to(current["yaw"] + yaw_diff, wz, timeout - (time.time() - start_time))
-            
-            # 第二步：直线运动（分12段）
-            if abs(dx) > 0.001 or abs(dy) > 0.001:
-                distance = math.hypot(dx, dy)
-                print(f"[底盘] 直线运动: {distance:.3f}m")
-                self._move_line(dx, dy, vel_line, timeout - (time.time() - start_time))
-            
-            # 第三步：最终旋转
-            if abs(final_yaw) > 0.001:
-                print(f"[底盘] 最终旋转: {rotate_deg:.1f}°")
-                self._rotate_to(current["yaw"] + final_yaw, wz, timeout - (time.time() - start_time))
-            
+            self.relative2_move(*task["args"], align_before_translation=False)
+        except Exception as exc:
+            task["error"] = str(exc)
+        finally:
+            task["done"].set()
+
+    def wait_relative2(self, task_id, timeout=120.0):
+        """等待指定任务；超时仍保留任务，可再次等待或显式停止。"""
+        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("等待超时必须为有限正数")
+        with self._relative_lock:
+            task = self._relative_tasks.get(task_id)
+        if task is None:
+            raise ValueError("相对运动任务不存在，服务可能已重启")
+        if not task["done"].wait(timeout):
+            raise TimeoutError("等待底盘相对运动结束超时，任务仍可能在运行")
+        if task["error"] is not None:
+            raise RuntimeError(task["error"])
+        return True
+
+    def _check_relative_running(self, deadline):
+        if self._relative_cancel.is_set() or self._emergency_pressed.is_set():
+            raise RuntimeError("底盘相对运动已停止或急停")
+        if time.monotonic() >= deadline:
+            raise TimeoutError("底盘相对运动执行超时")
+
+    def _send_relative_twist(self, twist, deadline):
+        with self._relative_lock:
+            self._check_relative_running(deadline)
+            self.pnc.move_chassis(twist)
+
+    def _release_relative_control(self, task_id):
+        deadline = time.monotonic() + 5.0
+        cancel_sent = False
+        while True:
+            state, current_id, message = self._task_state()
+            if state == 0 or state in self._done_states:
+                return
+            if current_id != task_id:
+                raise RuntimeError(f"PNC 任务已切换：本段 {task_id}，当前 {current_id}")
+            if not cancel_sent and state != 6:
+                self.pnc.cancel_task(task_id)
+                cancel_sent = True
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"PNC 任务 {task_id} 释放超时，状态 {state}：{message}")
+            time.sleep(self.ctrl_dt)
+
+    def relative2_move(self, x_mm, y_mm, rotate_deg, vel_line=0.25, vel_rotate_deg=10.0, timeout=60.0, *,
+                       align_before_translation=True):
+        """地图轴向位移 mm、相对初始朝向转角 deg，速度 m/s 和 deg/s。"""
+        self._validate_relative(x_mm, y_mm, rotate_deg, vel_line, vel_rotate_deg, timeout)
+        with self._relative_lock:
+            self._check_relative_idle()
+            if threading.current_thread() is not self._relative_thread:
+                self._relative_cancel.clear()
+        deadline = time.monotonic() + timeout
+        self._check_relative_running(deadline)
+        current = self._get_current_pose()
+        dx, dy = x_mm / 1000.0, y_mm / 1000.0
+        target_x, target_y = current["x"] + dx, current["y"] + dy
+        target_yaw = self._normalize_angle(current["yaw"] + math.radians(rotate_deg))
+        wz = math.radians(vel_rotate_deg)
+        state, current_id, _ = self._task_state()
+        if state != 0 and state not in self._done_states:
+            raise RuntimeError(f"底盘已有 PNC 任务 {current_id}，状态 {state}")
+        task_id = None
+        try:
+            # 每段运动重新申请速度控制权；蟹行方向由车体系 vx、vy 指定。
+            self.pnc.request_chassis_control(0)
+            time.sleep(0.3)
+            acquire_deadline = min(deadline, time.monotonic() + 5.0)
+            while task_id is None:
+                state, current_id, _ = self._task_state()
+                if state != 0 and state not in self._done_states:
+                    task_id = current_id
+                    break
+                self._check_relative_running(acquire_deadline)
+                time.sleep(self.ctrl_dt)
+            self._check_relative_running(deadline)
+            if math.hypot(dx, dy) > 0.005:
+                if align_before_translation:
+                    self._rotate_to(math.atan2(dy, dx), wz, deadline)
+                    self._stop_chassis()
+                self._move_line(target_x, target_y, vel_line, deadline)
+                self._stop_chassis()
+            # 即使相对转角为零，平移后也恢复起始朝向。
+            self._rotate_to(target_yaw, wz, deadline)
+            self._check_relative_running(deadline)
             return True
-        
-        except Exception as e:
-            print(f"[底盘] 错误: {e}")
-            return False
-        
         finally:
             self._stop_chassis()
-            self._wait_stop()
-    
-    def _rotate_to(self, target_yaw, wz, timeout):
-        """旋转到目标角度"""
-        self._request_chassis(0)  # Ackermann 模式
-        deadline = time.time() + timeout
-        
-        while time.time() < deadline:
-            if self._emergency_pressed.is_set():
-                return
+            if task_id is not None:
+                self._release_relative_control(task_id)
+
+    def _rotate_to(self, target_yaw, wz, deadline):
+        self._check_relative_running(deadline)
+        while True:
+            self._check_relative_running(deadline)
             current = self._get_current_pose()
             yaw_diff = self._normalize_angle(target_yaw - current["yaw"])
-            
-            if abs(yaw_diff) < 0.02:  # < 1度
-                break
-            
+            if abs(yaw_diff) < 0.02:
+                return
             actual_wz = max(-abs(wz), min(abs(wz), yaw_diff))
-            twist = self._make_twist(wz=actual_wz)
-            self.pnc.move_chassis(twist)
+            self._send_relative_twist(self._make_twist(wz=actual_wz), deadline)
             time.sleep(self.ctrl_dt)
-    
-    def _move_line(self, dx, dy, max_speed, timeout):
-        """直线运动（蟹行，分12段）"""
-        self._request_chassis(1)  # 蟹行模式
-        deadline = time.time() + timeout
-        
-        distance = math.hypot(dx, dy)
-        if distance < 0.01:
-            return
-        
-        # 方向向量
-        dir_x = dx / distance
-        dir_y = dy / distance
-        
-        # 12段运动队列
-        segments = []
-        seg_dist = distance / 12.0
-        
-        # 前4段加速
-        for i in range(4):
-            speed = max_speed * (i + 1) / 4.0
-            segments.append((seg_dist / speed, speed))
-        
-        # 中4段匀速
-        for _ in range(4):
-            segments.append((seg_dist / max_speed, max_speed))
-        
-        # 后4段减速
-        for i in range(4):
-            speed = max_speed * (4 - i) / 4.0
-            segments.append((seg_dist / speed, speed))
-        
-        # 执行运动
-        start_pose = self._get_current_pose()
-        
-        for duration, speed in segments:
-            if time.time() > deadline or self._emergency_pressed.is_set():
-                break
-            
-            vx = dir_x * speed
-            vy = dir_y * speed
-            
-            twist = self._make_twist(vx=vx, vy=vy)
-            
-            seg_start = time.time()
-            while time.time() - seg_start < duration and time.time() < deadline:
-                if self._emergency_pressed.is_set():
-                    return
-                self.pnc.move_chassis(twist)
-                time.sleep(self.ctrl_dt)
-                
-                current = self._get_current_pose()
-                traveled = math.hypot(
-                    current["x"] - start_pose["x"],
-                    current["y"] - start_pose["y"]
-                )
-                if traveled >= distance * 0.95:
-                    return
+
+    def _move_line(self, target_x, target_y, max_speed, deadline):
+        self._check_relative_running(deadline)
+        start = self._get_current_pose()
+        distance = math.hypot(target_x - start["x"], target_y - start["y"])
+        while True:
+            self._check_relative_running(deadline)
+            current = self._get_current_pose()
+            dx, dy = target_x - current["x"], target_y - current["y"]
+            remaining = math.hypot(dx, dy)
+            if remaining <= 0.005:
+                return
+            # 12 段速度梯形，按实际剩余距离推进，避免计时结束误报到位。
+            progress = max(0.0, min(1.0, 1.0 - remaining / max(distance, 0.005)))
+            segment = min(11, int(progress * 12))
+            factor = min(segment + 1, 4, 12 - segment) / 4.0
+            speed = min(max_speed * factor, remaining)
+            world_vx, world_vy = dx / remaining * speed, dy / remaining * speed
+            yaw = current["yaw"]
+            vx = math.cos(yaw) * world_vx + math.sin(yaw) * world_vy
+            vy = -math.sin(yaw) * world_vx + math.cos(yaw) * world_vy
+            self._send_relative_twist(self._make_twist(vx=vx, vy=vy), deadline)
+            time.sleep(self.ctrl_dt)

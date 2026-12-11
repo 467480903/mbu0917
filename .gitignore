@@ -35,3 +35,9 @@ service2/logs/humanoid_server.log
 service2/logs/humanoid_server.pid
 service2/logs/runtime_server.pid
 runtime2/main.py
+service2/vision_geometry.py.before-pair-16_3-20261209
+service2/vision_geometry.py.before-pair22-20261211
+service2/logs/apriltag_server.pid
+service2/logs/apriltag_server.pid
+service2/logs/web_server.pid
+runtime2/main.py

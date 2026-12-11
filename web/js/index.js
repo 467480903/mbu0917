@@ -6,7 +6,8 @@ import { UrdfViewer } from './urdf-viewer.js';
 import { mqttClient } from './mqtt-client.js';
 import TeachJoints     from './teach-joints.js?v=20261108-access';
 import TeachCoords     from './teach-coords.js?v=20261207-pose';
-import ProgramView     from './program-view.js?v=20261207-help';
+import FlowView from './flow-view.js?v=20261209-flow';
+import ProgramView     from './program-view.js?v=20261209-line-start';
 import MapView         from './map-view.js';
 import CameraView      from './camera-view.js?v=20261208-joint-reference';
 import DataJoints       from './data-joints.js?v=20261108-access';
@@ -56,7 +57,10 @@ const App = {
                         { id: 'data_modbus',     label: '同步', icon: 'sync' },
                     ]
                 },
-                { id: 'program', label: '程序', icon: 'program' },
+                { id: 'programs', label: '程序', icon: 'program', children: [
+                    { id: 'program', label: '传统代码编程', icon: 'program' },
+                    { id: 'program_flow', label: '流程图编程', icon: 'map' },
+                ] },
                 {
                     id: 'map', label: '地图', icon: 'map' , children: [
                         { id: 'map_scan',    label: '扫图建图', icon: 'scan' },
@@ -73,7 +77,7 @@ const App = {
             robotStatus: null   // 共享的机器人状态
         };
     },
-    components: { TeachJoints, TeachCoords, ProgramView, MapView, CameraView, DataJoints, DataCoords, DataTools, DataMapPoints, SynchroView, ChassisControl },
+    components: { FlowView, TeachJoints, TeachCoords, ProgramView, MapView, CameraView, DataJoints, DataCoords, DataTools, DataMapPoints, SynchroView, ChassisControl },
     provide() {
         return {
             getUrdfViewer: () => this.urdfViewer,
@@ -94,9 +98,10 @@ const App = {
             if (this.currentMenu === 'program') {
                 const pv = this.$refs.programView;
                 const name = pv ? pv.currentFileName : 'main.py';
-                return ['程序', name];
+                return ['程序', '传统代码编程', name];
             }
             const paths = {
+                'program_flow': ['程序', '流程图编程'],
                 'teach_joints': ['示教', '关节角度轴'],
                 'teach_coords': ['示教', '末端坐标'],
                 'data_joints': ['数据', '关节角度轴'],
@@ -268,9 +273,10 @@ const App = {
             </div>
         </div>
 
-        <main id="content" :class="{ 'content-hidden': !currentMenu, 'content-fullscreen': currentMenu === 'data_tools' || currentMenu === 'map_chassis' || currentMenu === 'cam_capture' || currentMenu === 'data_joints' || currentMenu === 'data_coords' || currentMenu === 'data_map_points' || currentMenu === 'data_modbus' || currentMenu === 'program' || currentMenu === 'teach_joints' || currentMenu === 'teach_coords' }">
+        <main id="content" :class="{ 'content-hidden': !currentMenu, 'content-fullscreen': currentMenu === 'data_tools' || currentMenu === 'map_chassis' || currentMenu === 'cam_capture' || currentMenu === 'data_joints' || currentMenu === 'data_coords' || currentMenu === 'data_map_points' || currentMenu === 'data_modbus' || currentMenu === 'program' || currentMenu === 'program_flow' || currentMenu === 'teach_joints' || currentMenu === 'teach_coords' }">
             <teach-joints     :can-manage="isLoggedIn" v-if="currentMenu === 'teach_joints'"></teach-joints>
             <teach-coords     :can-manage="isLoggedIn" v-if="currentMenu === 'teach_coords'"></teach-coords>
+            <flow-view ref="flowView" v-if="currentMenu === 'program_flow'"></flow-view>
             <program-view     :can-manage="isLoggedIn" ref="programView" v-if="currentMenu === 'program'"></program-view>
             <map-view         v-if="isLoggedIn && currentMenu === 'map_scan'"></map-view>
 
@@ -316,6 +322,7 @@ const App = {
             }
         },
         selectMenu(id) {
+            if (this.currentMenu === 'program_flow' && id !== 'program_flow' && this.$refs.flowView?.dirty && !confirm('放弃流程图未保存的修改？')) return;
             if (id === 'map_scan' && !this.isLoggedIn) return;
             this.currentMenu = id;
             this.openDropdown = '';
@@ -360,6 +367,7 @@ const App = {
             }
         },
         toggleHome() {
+            if (this.$refs.flowView?.dirty && !confirm('放弃流程图未保存的修改？')) return;
             // 点击「敏实轮式人行机器人上位机软件」名称，收起所有功能页，显示 3D 模型
             this.currentMenu = '';
             this.openDropdown = '';

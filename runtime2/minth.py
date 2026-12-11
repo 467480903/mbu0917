@@ -3,6 +3,7 @@
 """通过 MQTT 调用 services2 的 G2 中文用户层 API。"""
 
 import json
+import math
 import threading
 import time
 import uuid
@@ -44,6 +45,8 @@ class G2:
     TTS_RESPONSE = "/humanoid/tts/response/"
     CAMERA_REQUEST = "/humanoid/camera/request/"
     CAMERA_RESPONSE = "/humanoid/camera/response/"
+    MAPTEST_REQUEST = "/humanoid/maptest/request/"
+    MAPTEST_RESPONSE = "/humanoid/maptest/response/"
     DB_REQUEST = "/humanoid/db/request/"
     DB_RESPONSE = "/humanoid/db/response/"
     SYNC_REQUEST = "/humanoid/sync/request/"
@@ -100,7 +103,7 @@ class G2:
             return
         for topic in (
             self.BASE_RESPONSE, self.JOINT_RESPONSE, self.POSE_RESPONSE,
-            self.EE_RESPONSE, self.TTS_RESPONSE, self.CAMERA_RESPONSE, self.DB_RESPONSE,
+            self.EE_RESPONSE, self.TTS_RESPONSE, self.CAMERA_RESPONSE, self.DB_RESPONSE, self.MAPTEST_RESPONSE,
             self.SYNC_RESPONSE, self.SYNC_DATA, self.VISION_RESPONSE, self.DONE,
         ):
             client.subscribe(topic, qos=2)
@@ -197,11 +200,13 @@ class G2:
 
     def 底盘相对运动(self, 前后=0, 左右=0, 转角=0, timeout=None):
         """执行底盘相对运动；未传入的运动分量按 0 处理。"""
+        self._require_base_idle()
         payload = {"cmd": "relative", "x": self._validate_number("前后", 前后),
                    "y": self._validate_number("左右", 左右), "rotate": self._validate_number("转角", 转角)}
         return self._wait_motion_done(self.BASE_REQUEST, payload, "base", timeout)
 
     def 底盘地图点运动(self, 点位序号, timeout=None):
+        self._require_base_idle()
         payload = {"cmd": "point", "name": str(点位序号)}
         return self._wait_motion_done(self.BASE_REQUEST, payload, "base", timeout)
 
@@ -224,6 +229,8 @@ class G2:
         if self._pending_base_motion is None:
             raise G2Error("当前没有需要等待的底盘到点运动")
 
+        if self._pending_base_motion.get("kind") == "relative":
+            raise G2Error("请调用 等待底盘相对运动结束()")
         wait_timeout = self.timeout if timeout is None else self._validate_number("等待超时", timeout)
         if wait_timeout <= 0:
             raise ValueError("等待超时必须大于 0")
@@ -247,11 +254,102 @@ class G2:
         return True
 
     def 底盘相对运动带速度(self, 前后, 左右, 转角, 线速度, 角速度, timeout=None):
+        self._require_base_idle()
         payload = {"cmd": "relative2", "x": self._validate_number("前后", 前后),
                    "y": self._validate_number("左右", 左右), "rotate": self._validate_number("转角", 转角),
                    "vel_line": self._validate_number("线速度", 线速度),
                    "vel_rotate": self._validate_number("角速度", 角速度)}
         return self._wait_motion_done(self.BASE_REQUEST, payload, "base", timeout)
+
+    def _require_base_idle(self):
+        if self._pending_base_motion is not None:
+            raise G2Error("已有未等待完成的底盘运动，请先等待或停止")
+
+    def 底盘相对运动带速度不等待(self, 前后, 左右, 转角, 线速度, 角速度, timeout=None):
+        """地图 X/Y 位移 mm，相对起始朝向转角 deg；速度 m/s、deg/s。
+        
+        timeout 为任务执行上限。返回仅表示后台任务已接受。
+        """
+        self._require_base_idle()
+        duration = self.timeout if timeout is None else self._validate_number("执行超时", timeout)
+        values = [self._validate_number(name, value) for name, value in (
+            ("前后", 前后), ("左右", 左右), ("转角", 转角),
+            ("线速度", 线速度), ("角速度", 角速度), ("执行超时", duration))]
+        if not all(math.isfinite(value) for value in values) or min(values[3:]) <= 0:
+            raise ValueError("参数必须有限，速度和执行超时必须大于零")
+        task_id = uuid.uuid4().hex
+        payload = {"cmd": "relative2_no_wait", "task_id": task_id,
+                   "x": values[0], "y": values[1], "rotate": values[2],
+                   "vel_line": values[3], "vel_rotate": values[4],
+                   "motion_timeout": duration}
+        # 即使接收回包超时，也保留编号用于停止或查询，防止重复启动。
+        self._pending_base_motion = {"kind": "relative", "task_id": task_id}
+        self._publish_and_wait(self.BASE_REQUEST, payload, {self.DONE},
+                               "relative2_no_wait", "base", timeout=self.timeout)
+        return True
+
+    @staticmethod
+    def 点位偏航(点位):
+        """将地图点位的 xyzw 四元数转换为偏航弧度。"""
+        x, y, z, w = map(float, 点位["orientation"])
+        norm = math.sqrt(x*x + y*y + z*z + w*w)
+        if not math.isfinite(norm) or norm < 1e-9:
+            raise ValueError("地图点位四元数无效")
+        x, y, z, w = x/norm, y/norm, z/norm, w/norm
+        return math.atan2(2*(w*z+x*y), 1-2*(y*y+z*z))
+
+    def 相对运动到点不等待(self, 起点名称, 终点名称, 线速度=0.05, 角速度=10.0,
+                         timeout=None):
+        """按两地图点的差值启动异步运动，随后调用 等待底盘相对运动结束。
+
+        每次调用时自动读取当前地图点位，并检查起点和终点。
+        线速度单位 m/s，角速度单位 deg/s。
+        """
+        self._require_base_idle()
+        地图点位 = {str(点["name"]): 点 for 点 in self.读取地图点位(timeout=timeout)}
+        起点名称, 终点名称 = str(起点名称), str(终点名称)
+        for 名称 in (起点名称, 终点名称):
+            if 名称 not in 地图点位:
+                raise ValueError("地图缺少点位 " + 名称)
+            if not all(math.isfinite(float(v)) for v in 地图点位[名称]["position"]):
+                raise ValueError("地图点位位置无效 " + 名称)
+        起点, 终点 = 地图点位[起点名称], 地图点位[终点名称]
+        # 地图轴向位移，米转换为毫米。
+        dx = (float(终点["position"][0]) - float(起点["position"][0])) * 1000
+        dy = (float(终点["position"][1]) - float(起点["position"][1])) * 1000
+        dyaw = (self.点位偏航(终点) - self.点位偏航(起点) + math.pi) % (2*math.pi) - math.pi
+        return self.底盘相对运动带速度不等待(
+            dx, dy, math.degrees(dyaw), 线速度, 角速度, timeout=timeout)
+
+    def 等待底盘相对运动结束(self, timeout=None):
+        """等待此前相对运动任务；失败抛异常，超时后可重试等待或停止。"""
+        pending = self._pending_base_motion
+        if pending is None or pending.get("kind") != "relative":
+            raise G2Error("当前没有需要等待的底盘相对运动")
+        duration = self.timeout if timeout is None else self._validate_number("等待超时", timeout)
+        if not math.isfinite(duration) or duration <= 0:
+            raise ValueError("等待超时必须为有限正数")
+        self._publish_and_wait(
+            self.BASE_REQUEST,
+            {"cmd": "wait_relative2", "task_id": pending["task_id"], "timeout": duration},
+            {self.DONE}, "wait_relative2", "base", timeout=duration + 5.0)
+        self._pending_base_motion = None
+        return True
+
+    def 底盘停止(self, timeout=None):
+        self._wait_motion_done(self.BASE_REQUEST, {"cmd": "stop"}, "base", timeout)
+        self._pending_base_motion = None
+        return True
+
+    def 读取地图点位(self, timeout=None):
+        """读取原生地图与数据库点位，同名时按导航接口采用数据库值。"""
+        native = self._publish_and_wait(
+            self.MAPTEST_REQUEST, {"cmd": "points"}, {self.MAPTEST_RESPONSE},
+            "points", timeout=timeout).get("result", [])
+        database = self._publish_and_wait(
+            self.DB_REQUEST, {"cmd": "getMapPoints"}, {self.DB_RESPONSE},
+            "getMapPoints", timeout=timeout).get("result", [])
+        return list({str(point["name"]): point for point in native + database}.values())
 
     def 左夹爪原始位置(self, 位置, timeout=None):
         """GDK 原始关节位置，允许 -0.75～0；不改变旧夹爪开度接口。"""

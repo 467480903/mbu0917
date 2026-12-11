@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """runtime2 用户程序管理与单步调试 MQTT 服务。"""
 
+from flow_program import FlowProgram
+
 import argparse
+import ast
 import json
 import os
 import runpy
@@ -32,6 +35,7 @@ INTERNAL_PYTHON_FILES = frozenset({
     "main.py",
     "minth.py",
     "run.py",
+    "flow_program.py",
 })
 
 
@@ -226,13 +230,36 @@ class RuntimeProgramManager:
         })
         return code
 
-    def start(self, debug=False):
+    @staticmethod
+    def compile_from_line(source, filename, start_line):
+        """只执行指定顶层语句及后续代码，保持原行号；绝不补跑前序语句。"""
+        if type(start_line) is not int or start_line < 1:
+            raise ValueError("起始行必须是正整数")
+        tree = ast.parse(source, filename=filename)
+        if start_line == 1:
+            return compile(tree, filename, 'exec')
+        selected = next((i for i, node in enumerate(tree.body)
+                         if node.lineno == start_line and not getattr(node, 'decorator_list', [])), None)
+        if selected is None:
+            raise ValueError("只能选择完整顶层语句的首行；不能选择空行、注释或缩进块内部")
+        if selected and tree.body[selected - 1].end_lineno >= start_line:
+            raise ValueError("同一行含多个语句，不能作为中途起始行")
+        tree.body = tree.body[selected:]
+        return compile(tree, filename, 'exec')
+
+    def start(self, debug=False, start_line=1, expected_source=None):
         """在独立线程中启动 main.py；debug=True 时启用断点调试。"""
         with self._state_lock:
             if self._running:
                 raise RuntimeError("已有用户程序在运行")
             if not self.main_file.is_file():
                 raise FileNotFoundError("runtime2/main.py 不存在，请先选择程序")
+            source = self.main_file.read_text(encoding='utf-8')
+            if start_line != 1 and expected_source != source:
+                raise ValueError("页面代码与当前文件不一致，请重新读取代码后定位")
+            self._compiled_start = self.compile_from_line(source, str(self.main_file), start_line)
+            self._execution_source = source
+            self._start_line = start_line
             self._running = True
             self._debugging = bool(debug)
             self._breakpoint_paused = False
@@ -328,7 +355,7 @@ class RuntimeProgramManager:
             "filename": "main.py", "debug_enabled": self.debugging,
         })
         try:
-            self._source_lines = self.main_file.read_text(encoding="utf-8").splitlines()
+            self._source_lines = self._execution_source.splitlines()
             # main.py 位于 runtime2/ 内；导入 ``runtime2`` 包需要把项目根目录
             # 加入 sys.path。runtime2 目录本身仍保留，以兼容用户程序导入同级模块。
             search_paths = (self.program_dir, self.runtime_dir, self.runtime_dir.parent)
@@ -339,7 +366,10 @@ class RuntimeProgramManager:
             old_trace = sys.gettrace()
             sys.settrace(self._trace_lines)
             try:
-                runpy.run_path(str(self.main_file), run_name="__main__")
+                # 每次运行使用新命名空间，不继承上次执行的旧坐标或机器人对象。
+                namespace = {'__name__': '__main__', '__file__': str(self.main_file),
+                             '__package__': None, '__spec__': None}
+                exec(self._compiled_start, namespace)
             finally:
                 sys.settrace(old_trace)
             self.publisher(STATUS_TOPIC, {
@@ -453,6 +483,9 @@ class RuntimeDebugService:
         self.port = int(port)
         self.client = mqtt_client
         self.manager = RuntimeProgramManager(runtime_dir, self._publish)
+        self.flow = FlowProgram(os.environ.get('G2_FLOW_DIR', str(self.manager.program_dir.parent / 'flows')),
+                                lambda payload: self._publish(STATUS_TOPIC, payload))
+        self.emergency_pressed = False
         self.client.on_connect = self._on_connect
         self.client.on_message = self._on_message
 
@@ -481,12 +514,20 @@ class RuntimeDebugService:
             print(f"[runtime2] MQTT 连接失败: {reason_code}")
             return
         client.subscribe(CONTROL_TOPIC, qos=2)
+        client.subscribe('/humanoid/emergency/status', qos=2)
         print(f"[runtime2] 已订阅 {CONTROL_TOPIC}")
 
     def _on_message(self, client, userdata, message):
         try:
             payload = json.loads(message.payload.decode("utf-8"))
+            if message.topic == '/humanoid/emergency/status':
+                self.emergency_pressed = bool(payload.get('pressed'))
+                if self.emergency_pressed:
+                    self.flow.stop()
+                return
             command = payload.get("command", payload.get("cmd"))
+            if message.retain and command and command.startswith('flow_'):
+                raise ValueError('拒绝 retained 流程命令')
             data = payload.get("data")
             self._dispatch(command, data)
         except Exception as error:
@@ -495,6 +536,11 @@ class RuntimeDebugService:
             self._publish_error(command, error, locals().get("data"))
 
     def _dispatch(self, command, data=None):
+        if isinstance(command, str) and command.startswith('flow_'):
+            self._dispatch_flow(command, data)
+            return
+        if command in ('run', 'run_from_line') and self.flow.running:
+            raise RuntimeError('流程程序正在运行，请先停止流程')
         if command in ("read_files", "read_program_files"):
             self.manager.publish_programs()
         elif command == "copy":
@@ -521,6 +567,11 @@ class RuntimeDebugService:
             self.manager.publish_main()
         elif command == "status":
             self.manager.publish_state()
+        elif command == "run_from_line":
+            if not isinstance(data, dict):
+                raise ValueError("缺少起始行和代码快照")
+            self.manager.start(debug=bool(data.get('debug')), start_line=data.get('start_line'),
+                               expected_source=data.get('source'))
         elif command == "run":
             if self.manager.breakpoint_paused:
                 self.manager.continue_from_breakpoint()
@@ -541,6 +592,35 @@ class RuntimeDebugService:
             self.manager.stop()
         else:
             raise ValueError(f"未知程序命令: {command}")
+
+    def _dispatch_flow(self, command, data):
+        data = data if isinstance(data, dict) else {}
+        try:
+            if command == 'flow_load':
+                result = self.flow.snapshot(True)
+            elif command == 'flow_status':
+                result = self.flow.snapshot()
+            elif command == 'flow_save':
+                result = self.flow.save(data.get('graph'), data.get('revision'))
+            elif command == 'flow_start':
+                if self.manager.running:
+                    raise RuntimeError('传统程序正在运行，请先停止传统程序')
+                if self.emergency_pressed:
+                    raise RuntimeError('急停处于按下状态，不能启动流程')
+                project_path = str(self.manager.runtime_dir.parent)
+                if project_path not in sys.path:
+                    sys.path.insert(0, project_path)
+                result = self.flow.start(data.get('node'), data.get('revision'))
+            elif command == 'flow_stop':
+                result = self.flow.stop()
+            else:
+                raise ValueError('未知流程命令')
+            self._publish(STATUS_TOPIC, {'command': command, 'success': True,
+                          'request_id': data.get('request_id'), **result})
+        except Exception as error:
+            self._publish(STATUS_TOPIC, {'command': command, 'success': False,
+                          'request_id': data.get('request_id'), 'error': str(error),
+                          'state': 'error'})
 
     def run(self):
         self.client.connect(self.broker, self.port, 60)

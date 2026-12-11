@@ -1,11 +1,11 @@
-Init glog with processor name:python3.10, pid:1213977
+Init glog with processor name:python3.10, pid:515955
 Initialising DDS
 PTP device /dev/ptp_xgi0 opened successfully
-E1208 21:20:44.368676 1214030 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/head_color
-E1208 21:20:44.370249 1214030 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr
-E1208 21:20:44.370473 1214030 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/head_depth
-E1208 21:20:44.370594 1214030 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr
-E1208 21:20:44.370924 1214030 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/hand_left_color
-E1208 21:20:44.371045 1214030 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr
-E1208 21:20:44.371193 1214030 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/hand_right_color
-E1208 21:20:44.371240 1214030 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr
+E1211 11:23:50.219274 516035 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/head_color
+E1211 11:23:50.219372 516035 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr
+E1211 11:23:50.219587 516035 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/head_depth
+E1211 11:23:50.219617 516035 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr
+E1211 11:23:50.219681 516035 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/hand_left_color
+E1211 11:23:50.219698 516035 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr
+E1211 11:23:50.219743 516035 camera_real_impl.cpp:116] [python3.10][GDK]Frame is null: /camera/hand_right_color
+E1211 11:23:50.219760 516035 sensors.cpp:144] [python3.10][GDK]GetLatestImage failed, image is nullptr

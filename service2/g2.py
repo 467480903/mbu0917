@@ -63,6 +63,8 @@ class ServiceApplication:
         self._motion_context = threading.local()
         self.emergency_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="emergency")
         self._status_publishers_started = False
+        self._base_dispatch_lock = threading.RLock()
+        self._base_stop_epoch = 0
         self.motion_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="motion")
         self.io_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="service")
         self.client = mqtt.Client(
@@ -198,6 +200,16 @@ class ServiceApplication:
                 payload['_received_at'] = time.monotonic()
                 self.motion_executor.submit(self._dispatch_motion, message.topic, payload, self._motion_epoch)
             return
+        if message.topic == self.topics["base"]["request"]:
+            if payload.get("cmd") == "stop":
+                with self._base_dispatch_lock:
+                    self._base_stop_epoch += 1
+            if payload.get("cmd") == "relative2_no_wait":
+                payload["_base_stop_epoch"] = self._base_stop_epoch
+        if (message.topic == self.topics["base"]["request"]
+                and payload.get("cmd") == "relative2_no_wait"
+                and getattr(message, "retain", False)):
+            return
         parts = message.topic.split("/")
         if message.topic == '/humanoid/tools/request':
             if not message.retain:
@@ -239,16 +251,14 @@ class ServiceApplication:
             "moveJoint", "movePosition", "moveMapPoint"
         }:
             motion_topics.add(message.topic)
-        if message.topic in motion_topics and self._emergency_pressed.is_set():
+        base_control = (message.topic == self.topics["base"]["request"]
+                        and payload.get("cmd") in {"stop", "wait_relative2"})
+        if message.topic in motion_topics and not base_control and self._emergency_pressed.is_set():
             self.io_executor.submit(self._reject_motion_while_emergency, message.topic, payload)
             return
-        is_emergency_stop = (
-            message.topic == self.topics["base"]["request"]
-            and payload.get("cmd") == "stop"
-        )
         executor = (
             self.motion_executor
-            if message.topic in motion_topics and not is_emergency_stop
+            if message.topic in motion_topics and not base_control
             else self.io_executor
         )
         if executor is self.motion_executor:
@@ -441,10 +451,21 @@ class ServiceApplication:
         self._response("base", payload)
         if cmd == "relative":
             result = controller.relative_move(payload["x"], payload["y"], payload["rotate"])
+        elif cmd == "relative2_no_wait":
+            with self._base_dispatch_lock:
+                if payload.get("_base_stop_epoch", self._base_stop_epoch) != self._base_stop_epoch:
+                    raise RuntimeError("相对运动请求已被停止命令取消")
+                result = controller.start_relative2(
+                    payload["task_id"], payload["x"], payload["y"], payload["rotate"],
+                    payload.get("vel_line", 0.25), payload.get("vel_rotate", 10.0),
+                    payload.get("motion_timeout", 120.0))
+        elif cmd == "wait_relative2":
+            result = controller.wait_relative2(payload["task_id"], payload.get("timeout", 120.0))
         elif cmd == "relative2":
             result = controller.relative2_move(
                 payload["x"], payload["y"], payload["rotate"],
-                payload.get("vel_line", 0.25), payload.get("vel_rotate", 10.0))
+                payload.get("vel_line", 0.25), payload.get("vel_rotate", 10.0),
+                timeout=payload.get("motion_timeout", 60.0))
         elif cmd in {"point", "point_no_wait"}:
             point = self._find_named(self.controllers["db"].get_map_points(), payload.get("name"))
             if point is None:
@@ -1071,6 +1092,8 @@ class ServiceApplication:
             print(f"[服务] serivces2 已启动，MQTT={broker}:{port}")
             self.client.loop_forever()
         finally:
+            if "chassis" in self.controllers:
+                self.controllers["chassis"].stop()
             self._stop_status_publishers()
             if "sync" in self.controllers:
                 self.controllers["sync"].stop_polling()

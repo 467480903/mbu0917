@@ -1,0 +1,642 @@
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET / HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /bootstrap.min.css HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /css/tool-editor.css?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /css/camera1.css?v=20261108-float HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /css/vue_app.css?v=20261102-waist2 HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /css/flow-view.css?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /css/vision-calibration.css?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /css/program-help.css?v=20261207-help HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:43] "GET /js/index.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/teach-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/mqtt-client.js?v=20261218-mqtt HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/urdf-viewer.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /libs/vue.esm-browser.prod.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/teach-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/flow-view.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/program-view.js?v=20261209-line-start HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/map-view.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/camera-view.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:44] "GET /js/data-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /js/data-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /js/data-tools.js?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /js/data-map-points.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /js/synchro.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /js/chassis-control.js?v=20261113-point-source HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:45] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:46] "GET /js/tool-api.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:46] "GET /js/program-help.js?v=20261207-help HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:46] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:46] "GET /js/vision-calibration.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:47] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:47] "GET /js/vision-sample-image.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:47] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /minth-logo.png HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:49] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:53] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:53] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:53] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:53] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:54] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:54] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:55] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:57] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:57] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:58] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:59] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:32:59] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:33:07] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:33:09] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:33:23] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:33:31] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:33:39] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:33:40] "GET /meshes/arm/Link7_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 14:33:43] code 404, message File not found
+10.20.15.120 - - [20/Dec/2026 14:33:43] "GET /favicon.ico HTTP/1.1" 404 -
+10.20.15.120 - - [20/Dec/2026 16:18:34] "HEAD / HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:18:49] "GET / HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:42] "GET / HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:42] "GET /bootstrap.min.css HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /css/tool-editor.css?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /css/vision-calibration.css?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /css/vue_app.css?v=20261102-waist2 HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /css/camera1.css?v=20261108-float HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /css/flow-view.css?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /css/program-help.css?v=20261207-help HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /js/index.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /libs/vue.esm-browser.prod.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /js/urdf-viewer.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /js/mqtt-client.js?v=20261218-mqtt HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /js/teach-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /js/teach-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:43] "GET /js/flow-view.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/camera-view.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/program-view.js?v=20261209-line-start HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/data-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/map-view.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/data-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/data-map-points.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/data-tools.js?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/synchro.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/chassis-control.js?v=20261113-point-source HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/tool-api.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/vision-calibration.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/program-help.js?v=20261207-help HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:44] "GET /js/vision-sample-image.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:46] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:51] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:51] "GET /minth-logo.png HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:51] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:51] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:51] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:52] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:52] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:52] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:19:54] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:20:03] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:20:08] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:20:10] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:20:17] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:20:25] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:20:27] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:20:33] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('10.20.15.120', 56580)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/http/server.py", line 1311, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+  File "/usr/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/usr/lib/python3.12/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.12/http/server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('10.20.15.120', 50282)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/http/server.py", line 1311, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+  File "/usr/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/usr/lib/python3.12/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.12/http/server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('10.20.15.120', 58988)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/http/server.py", line 1311, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+  File "/usr/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/usr/lib/python3.12/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.12/http/server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET / HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /bootstrap.min.css HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /css/vue_app.css?v=20261102-waist2 HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /css/tool-editor.css?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /css/camera1.css?v=20261108-float HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /css/flow-view.css?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /css/vision-calibration.css?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /css/program-help.css?v=20261207-help HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /js/index.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /libs/vue.esm-browser.prod.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /js/teach-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /js/mqtt-client.js?v=20261218-mqtt HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /js/urdf-viewer.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /js/flow-view.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:19] "GET /js/teach-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/program-view.js?v=20261209-line-start HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/map-view.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/camera-view.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/data-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/data-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/data-tools.js?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/synchro.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/data-map-points.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/chassis-control.js?v=20261113-point-source HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:20] "GET /js/tool-api.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:21] "GET /js/vision-calibration.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:21] "GET /js/program-help.js?v=20261207-help HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:21] "GET /js/vision-sample-image.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:21] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:21] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:22] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /minth-logo.png HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:24] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:31] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:37] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:38] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:40] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:21:58] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:22:11] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:22:40] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:22:41] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:22:45] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:22:50] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:22:57] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:10] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:10] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:22] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:32] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:34] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:37] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:55] "GET /meshes/arm/Link7_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 16:23:58] code 404, message File not found
+10.20.15.120 - - [20/Dec/2026 16:23:58] "GET /favicon.ico HTTP/1.1" 404 -
+10.20.15.120 - - [20/Dec/2026 17:15:58] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:06] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:07] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:08] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:08] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:08] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:08] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:08] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:08] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:08] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:10] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:11] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:11] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:11] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:13] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:14] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:16] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:16] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:18] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:19] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:19] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:19] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:20] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:22] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:23] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:23] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:23] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:16:24] "GET /meshes/arm/Link7_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:25:54] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:01] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:03] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:03] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:04] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:04] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:04] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:04] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:04] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:04] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:34] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:34] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:35] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:26:36] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:45:57] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:04] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:04] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:06] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:06] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:06] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:06] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:06] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:06] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:07] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:09] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:09] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:09] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:09] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:09] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:09] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:09] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:11] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:11] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:12] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:12] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:13] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:13] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:15] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:16] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:17] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:21] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:23] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:24] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:26] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:28] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:28] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 17:46:28] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:28] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:29] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:29] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:29] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:30] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:30] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:30] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:30] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 17:46:30] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET / HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /css/vue_app.css?v=20261102-waist2 HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /bootstrap.min.css HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /css/vision-calibration.css?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /css/camera1.css?v=20261108-float HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /css/flow-view.css?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /css/tool-editor.css?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /js/index.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:00] "GET /css/program-help.css?v=20261207-help HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/mqtt-client.js?v=20261218-mqtt HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/teach-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/urdf-viewer.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /libs/vue.esm-browser.prod.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/teach-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/map-view.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/data-joints.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/camera-view.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/data-tools.js?v=20261207-sidebar HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/data-map-points.js?v=20261108-access HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/data-coords.js?v=20261207-pose HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/flow-view.js?v=20261209-flow HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/program-view.js?v=20261209-line-start HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/chassis-control.js?v=20261113-point-source HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /js/synchro.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:01] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:02] "GET /js/vision-calibration.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:02] "GET /js/tool-api.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:02] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:02] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:02] "GET /js/program-help.js?v=20261207-help HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:02] "GET /js/vision-sample-image.js?v=20261208-joint-reference HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:02] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:03] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:03] "GET /minth-logo.png HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:03] code 404, message File not found
+10.20.15.242 - - [20/Dec/2026 18:54:03] "GET /favicon.ico HTTP/1.1" 404 -
+10.20.15.242 - - [20/Dec/2026 18:54:04] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:04] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:04] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:04] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:04] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:04] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:05] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:05] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:06] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:06] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:07] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:09] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:10] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:10] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:10] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:11] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:11] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:12] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:14] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:14] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:15] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:15] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:15] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:16] "GET /meshes/arm/Link7_P6.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:16] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:16] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:16] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:17] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:18] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:18] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:18] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:19] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:19] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:54:20] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET / HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /bootstrap.min.css HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /css/vue_app.css?v=20261102-waist2 HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /css/camera1.css?v=20261108-float HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /css/tool-editor.css?v=20261207-sidebar HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /css/flow-view.css?v=20261209-flow HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /css/vision-calibration.css?v=20261208-joint-reference HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /paho-mqtt.min.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:30] "GET /css/program-help.css?v=20261207-help HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/index.js?v=20261209-flow HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /libs/vue.esm-browser.prod.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/mqtt-client.js?v=20261218-mqtt HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/teach-joints.js?v=20261108-access HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/teach-coords.js?v=20261207-pose HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/urdf-viewer.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/flow-view.js?v=20261209-flow HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/map-view.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/data-joints.js?v=20261108-access HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/camera-view.js?v=20261208-joint-reference HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/program-view.js?v=20261209-line-start HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/data-coords.js?v=20261207-pose HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:31] "GET /js/data-tools.js?v=20261207-sidebar HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /js/tool-api.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /js/data-map-points.js?v=20261108-access HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /js/synchro.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /js/chassis-control.js?v=20261113-point-source HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /libs/urdf-loader.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /js/vision-calibration.js?v=20261208-joint-reference HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:32] "GET /js/program-help.js?v=20261207-help HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:33] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:33] "GET /js/vision-sample-image.js?v=20261208-joint-reference HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:33] "GET /libs/URDFClasses.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:34] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /minth-logo.png HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] code 404, message File not found
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /favicon.ico HTTP/1.1" 404 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:36] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:39] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:39] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:40] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:42] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:46] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:46] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:46] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:47] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:47] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:51] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:51] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:52] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:52] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:52] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:52] "GET /meshes/arm/Link7_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:53] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:53] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:54] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:54] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:54] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:54] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:54] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:56] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:57] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:57] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:58] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:58] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:54:58] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:54:59] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 18:55:00] "GET /meshes/model.urdf HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 18:55:12] code 404, message File not found
+10.20.15.242 - - [20/Dec/2026 18:55:12] "GET /favicon.ico HTTP/1.1" 404 -
+10.20.15.242 - - [20/Dec/2026 18:55:56] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 18:55:57] "GET /meshes/model.urdf HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 18:59:00] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:04] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:10] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:11] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:11] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:11] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:11] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:11] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:12] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:12] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:13] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:14] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:15] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:16] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:16] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:16] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:16] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:16] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:19] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:21] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:22] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:23] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:24] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:25] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:27] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:29] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:32] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:32] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:33] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:34] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:37] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:38] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:38] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:38] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:39] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:40] "GET /meshes/arm/Link7_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:42] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:42] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:42] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:42] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:46] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:48] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:51] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:51] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:51] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:01:51] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:43] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:44] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:44] "GET /paho-mqtt.min.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /libs/urdf-loader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /libs/three_addons/controls/OrbitControls.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /libs/three.module.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /libs/three_addons/loaders/STLLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /libs/three_addons/loaders/ColladaLoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /libs/URDFClasses.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /libs/three_addons/loaders/TGALoader.js HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /meshes/model.urdf HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /meshes/G2/T2/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /meshes/G2/T2/body_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /meshes/G2/T2/body_link5.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /meshes/G2/T2/body_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /meshes/G2/T2/body_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:45] "GET /meshes/G2/T2/body_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:47] "GET /meshes/G2/T2/chassis_lwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:47] "GET /meshes/G2/T2/chassis_lwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:48] "GET /meshes/G2/T2/chassis_rwheel_front_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:49] "GET /meshes/G2/T2/chassis_rwheel_front_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:49] "GET /meshes/G2/T2/chassis_rwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:51] "GET /meshes/G2/T2/chassis_rwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:51] "GET /meshes/G2/T2/chassis_lwheel_rear_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:52] "GET /meshes/G2/T2/chassis_lwheel_rear_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:54] "GET /meshes/G2/T2/head_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:56] "GET /meshes/G2/T2/head_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:56] "GET /meshes/G2/T2/head_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:58] "GET /meshes/arm/Link1_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:03:58] "GET /meshes/arm/Link2_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:00] "GET /meshes/arm/Link3_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:00] "GET /meshes/arm/Link4_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:00] "GET /meshes/arm/Link5_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:00] "GET /meshes/arm/Link6_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:02] "GET /meshes/arm/Link7_P6.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:04] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:04] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:04] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:04] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:06] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:06] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:07] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:07] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:08] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:04:09] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 19:20:41] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.242 - - [20/Dec/2026 19:20:41] "GET /meshes/model.urdf HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 19:20:42] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /skydive_gui.html HTTP/1.1" 200 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/model.urdf HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 19:36:29] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:26] "GET /skydive_gui.html HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:26] "GET /meshes/model.urdf HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 304 -
+10.20.15.242 - - [20/Dec/2026 20:00:27] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:10] "GET /skydive_gui.html HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/model.urdf HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/inner_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/inner_link2.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/camera_link.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/inner_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/base_link.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/inner_link4.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/outer_link1.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/outer_link3.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/outer_link4.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 20:58:11] "GET /meshes/gripper/omnipicker/outer_link2.STL HTTP/1.1" 304 -
+10.20.15.120 - - [20/Dec/2026 21:01:30] "GET / HTTP/1.1" 200 -

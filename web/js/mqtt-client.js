@@ -1,6 +1,6 @@
 // mqtt-client.js
 // MQTT 客户端封装，基于 paho-mqtt.min.js
-// 连接本机 WebSocket 9001，订阅 /humanoid/ 主题
+// 连接本机 WebSocket 1803，订阅 /humanoid/ 主题
 //
 // 主题结构（与服务端 services/main.py 对齐）：
 //   /humanoid/camera/data         服务端发布相机帧
@@ -25,7 +25,7 @@
 //   /humanoid/programs/delete_result  服务端发布删除结果
 
 const MQTT_BROKER = location.hostname || '10.2.236.6';
-const MQTT_PORT   = 9001;
+const MQTT_PORT   = 1803;
 
 // 服务端发布主题（客户端订阅）
 const STATUS_TOPIC = '/humanoid/status/data';

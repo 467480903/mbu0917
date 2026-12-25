@@ -66,7 +66,9 @@ fi
 # GDK/Aorta 使用机器人内部固定网络，由 /home/agi/app/env.sh 加载的
 # run.conf 提供 10.42.1.101；外部可变网络绝不能覆盖这些变量。
 echo "[run.sh] GDK internal locator: $LOCATOR_IP"
-export PYTHONPATH="/home/agi/.local/lib/python3.10/site-packages${PYTHONPATH:+:$PYTHONPATH}"
+# 仅为本工程优先加载 Paho 2.x，保留 env.sh 设置的 GDK 搜索路径。
+# 安装命令：python3 -m pip install --target "$PROJECT_DIR/.venv-mqtt" paho-mqtt==2.1.0
+export PYTHONPATH="$PROJECT_DIR/.venv-mqtt${PYTHONPATH:+:$PYTHONPATH}"
 
 SERVICES=(
     "humanoid_server|$BACKEND_PATH"
@@ -473,7 +475,7 @@ case "$ACTION" in
         done
         status_port 8002 "Web"
         status_port 1883 "MQTT"
-        status_port 9001 "MQTT WebSocket"
+        status_port 1803 "MQTT WebSocket"
         ;;
     restart)
         "$0" stop "$TARGET" || exit 1

@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G2 · 右臂示教台 | Skydive</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./libs/three.module.js","three/addons/":"./libs/three_addons/","three/examples/jsm/":"./libs/three_addons/"}}</script>
+<script src="./paho-mqtt.min.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142b41;--teal:#006d6a;--line:#d9e2e9;--grey:#52687c;--red:#bc2833;--gap:14px;font:14px/1.45 "Inter","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#edf2f6;font-variant-numeric:tabular-nums}
+body{margin:0}
+header,.row,.title,.tabs,button,.stat,.brand,.camTitle{display:flex;align-items:center}
+header{gap:18px;padding:0 22px;height:66px;border-bottom:1px solid var(--line);background:white}
+.brand{gap:10px;font-size:18px;font-weight:750;letter-spacing:-.4px}
+.brand svg{width:36px;height:36px}
+h1,h2,p{margin:0}
+h1{font-size:17px;letter-spacing:.02em;padding-left:17px;border-left:1px solid var(--line)}
+h2{font-size:15px}
+.grow{flex:1}
+button,select,input{font:inherit;color:inherit}
+button,select{border:1px solid #cfdbe3;background:white;cursor:pointer;border-radius:7px;min-height:33px;justify-content:center;gap:6px;padding:5px 11px;font-weight:550;white-space:nowrap}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:#e9f8f6;color:var(--teal)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.53;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid #07b0b6;outline-offset:2px}
+button svg,.ico{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.solid,button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+#teaching{font-size:13px;font-weight:650;border-left:1px solid var(--line);padding-left:16px}
+#verify[hidden]{display:none}
+#verify{color:var(--red);border-color:#e9a9ac}
+.stat{gap:7px;font-size:13px;color:var(--grey);white-space:nowrap}
+.stat:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+[data-level=ok]{color:#007467}
+[data-level=bad]{color:#b12b30}
+[data-level=warn]{color:#a25508}
+#ip{font:13px ui-monospace,monospace;color:var(--grey)}
+main{padding:var(--gap) 18px;display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr) clamp(355px,30vw,465px);grid-template-rows:minmax(560px,1fr) min(32vh,calc(100dvh - 668px),460px);height:calc(100dvh - 66px);max-width:2400px;margin:auto}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 5px #24446607;min-width:0}
+#viz{display:flex;flex-direction:column}
+#scene{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 48% 42%,#f9fcff,#dae6ef);overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.tools{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:start;gap:9px;pointer-events:none}
+.tools>*{pointer-events:auto}
+.tabs{gap:3px;padding:3px;background:#f1f5f9;border:1px solid var(--line);border-radius:9px}
+.tabs button{background:none;min-height:28px;border:0;padding:4px 11px;color:var(--grey);font-size:13px}
+.tabs button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #14324920}
+.tools .tabs,.tools>button{background:#ffffffec}
+.tools .tabs button[aria-pressed=true]{background:#193955;color:white}
+.tools .mini{height:36px;width:36px}
+.tag{font-size:12px;color:#496177;background:#eff4f8;border-radius:5px;padding:3px 8px}
+#legend{position:absolute;left:14px;bottom:11px;display:flex;gap:14px;align-items:center;font-size:12px;color:#365369;background:#ffffffed;padding:7px 10px;border-radius:7px;pointer-events:none}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+#modelMsg{position:absolute;bottom:11px;right:14px;color:#324e63;background:#ffffffed;border-radius:6px;padding:6px 10px;font-size:12px;max-width:54%}
+#joints{display:grid;grid-template-columns:repeat(7,1fr);padding:11px 0;border-top:1px solid var(--line)}
+.joint{text-align:center;font-size:12px;color:var(--grey);border-right:1px solid #e1e7ed}
+.joint:last-child{border:0}
+.joint b{display:block;font:600 15px/1.4 ui-monospace,monospace;color:var(--ink)}
+#hand{display:flex;flex-direction:column;padding:14px 17px;gap:10px;overflow:auto}
+.title,.row{gap:8px;justify-content:space-between}
+.title h2{display:flex;gap:6px;align-items:center;font-size:16px}
+.title .ico{color:var(--teal);width:20px;height:20px}
+#axes{display:grid;gap:12px;flex:1}
+.motion{display:grid;grid-template-rows:auto 1fr;gap:7px;border-top:1px solid var(--line);padding-top:9px}
+.motion h3{margin:0;font-size:15px;color:var(--teal)}
+.motion .hint{margin-right:auto}
+.motion label{display:flex;align-items:center;gap:6px;color:var(--grey);font-size:12px}
+.motion select{min-width:90px;min-height:30px;padding:3px 7px;color:var(--ink);font-size:13px}
+.axisRows{display:grid;gap:6px;align-content:space-evenly}
+.axis{display:grid;grid-template-columns:30px 1fr 51px 51px;gap:8px;align-items:center}
+.axis b{font:bold 16px ui-monospace,monospace}
+.axis output{font:600 20px ui-monospace,monospace;letter-spacing:-.5px}
+.axis small{font:12px system-ui;color:var(--grey);margin-left:6px}
+.axis button{font:600 21px/1 system-ui;min-height:36px}
+#axes button,#grip button{background:#dcf6f0;color:#00635e;border-color:#83cabe}
+#axes button:hover,#grip button:hover{background:#bcefe4;border-color:var(--teal)}
+#axes button:active,#grip button:active{background:var(--teal);color:white}
+.hint{font-size:12px;color:var(--grey)}
+#grip{border-top:1px solid var(--line);padding-top:10px}
+#opening{font:600 17px ui-monospace,monospace}
+progress{display:block;width:100%;height:6px;margin:8px 0 12px;border:0;border-radius:5px;overflow:hidden;background:#dce6ed}
+progress::-webkit-progress-bar{background:#dce6ed}progress::-webkit-progress-value{background:#008c83}
+#grip button{flex:1}
+#grip select{font-size:13px;max-width:95px}
+#notice{min-height:34px;font-size:13px;display:flex;align-items:center;padding:7px 10px;background:#f0f5f8;border-radius:6px;line-height:1.4;overflow-wrap:anywhere}
+#notice[data-level=bad]{background:#fff0ed}
+#notice[data-level=warn]{background:#fff6e8}
+#cameras{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.cam{display:flex;flex-direction:column}
+.camTitle{padding:7px 12px;gap:9px;height:43px}
+.idx{font:600 12px ui-monospace,monospace;color:#327176;letter-spacing:.06em}
+.camTitle .stat{font-size:12px;margin-left:auto}
+.camTitle button{padding:4px;background:none;min-height:26px;border:0;color:var(--grey)}
+.screen{display:grid;place-items:center;flex:1;min-height:0;background:#102232;position:relative;overflow:hidden;color:#c6d4df}
+.screen img{position:absolute;width:100%;height:100%;object-fit:contain}
+.screen img[hidden]{display:none}
+.screen .empty{display:grid;justify-items:center;gap:8px;font-size:13px}
+.empty svg{width:32px;height:32px;opacity:.6}
+.screen em{position:absolute;left:10px;bottom:9px;background:#061320b8;color:white;border-radius:4px;padding:3px 7px;font:12px system-ui}
+#scene:fullscreen,.cam:fullscreen{width:100%;height:100%;border-radius:0}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:min(420px,95vw);padding:23px;color:var(--ink);box-shadow:0 16px 60px #0b284233}
+dialog::backdrop{background:#08182770}
+dialog p{margin:12px 0 20px;color:var(--grey)}
+dialog h2{font-size:18px}
+dialog input{width:103px;padding:6px;border:1px solid var(--line);border-radius:6px}
+dialog label{margin:10px 0}
+dialog .row:last-child{margin-top:16px}
+@media(max-height:810px) and (min-width:921px){
+:root{--gap:9px}header{height:54px}main{height:calc(100dvh - 54px);padding-inline:12px;grid-template-rows:minmax(438px,1fr) clamp(160px, min(29vh,calc(100dvh - 519px)),240px)}
+#joints{padding:6px 0}.camTitle{height:36px}}
+@media(max-width:1120px){#ip{display:none}header{gap:12px;padding:0 12px}#legend{gap:8px}.tools{top:9px;left:9px;right:9px}.tools .tabs button{padding-inline:7px}}
+@media(max-width:920px){main{height:auto;grid-template-columns:1fr;grid-template-rows:auto;padding:10px}#scene{min-height:405px}#cameras{grid-template-columns:1fr}.screen{min-height:250px;aspect-ratio:16/9}.cam:fullscreen .screen{aspect-ratio:auto}header{height:auto;min-height:56px;flex-wrap:wrap;padding:9px;gap:9px;position:sticky;top:0;z-index:2}h1,#viewTitle{display:none}#hand{gap:12px}.tools .tabs button{padding-inline:5px}.joint b{font-size:12px}#legend{bottom:42px;font-size:11px}#modelMsg{max-width:95%;left:14px;right:auto}.brand{font-size:15px}.brand svg{width:29px}.stat{font-size:12px}}
+@media(max-width:580px){.brand span,#teaching{display:none}#scene{min-height:335px}.joint b{font-size:10px}#hand{padding:12px}header{justify-content:space-between}header .grow{display:none}.camTitle{padding-inline:8px}.tools{gap:5px}}
+/* Keep all six controls in the same panel as the live feedback. */
+@media(min-width:921px) and (min-height:811px) and (max-height:950px){
+ main{grid-template-rows:minmax(486px,1fr) min(30vh,calc(100dvh - 594px))}
+}
+@media(max-height:950px), (max-width:920px){
+ #hand{padding:10px 14px;gap:7px}
+ #axes{gap:7px}.motion{gap:5px;padding-top:6px}.axisRows{gap:4px}
+ .axis button{min-height:32px}.axis output{font-size:18px}
+ #grip{padding-top:7px}progress{margin:5px 0 7px}
+ #notice{min-height:28px;padding:4px 8px}
+}
+@media(max-height:810px), (max-width:620px){
+ #hand{padding:8px 12px;gap:6px}
+ #axes{gap:6px}.motion{gap:4px;padding-top:5px}
+ .axis button{min-height:30px;padding:3px 8px}.axisRows{gap:3px}
+ .motion select{min-height:27px;padding-block:2px}
+ #grip{padding-top:5px}#grip button,#grip select{min-height:30px;padding:3px 8px}
+ #notice{min-height:26px;padding:3px 6px}
+}
+html.rgbMax body{display:flex;flex-direction:column;height:100dvh}
+.rgbMax header{flex:none}
+.rgbMax main{width:100%;max-width:none;flex:1;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) clamp(350px,30vw,465px)}
+.rgbMax #viz,.rgbMax .cam:not(#headRGB){display:none}
+.rgbMax #cameras{grid-area:1/1;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);min-height:0}
+.rgbMax #hand{grid-area:1/2;min-height:0}
+.rgbMax .screen{min-height:0;aspect-ratio:auto}
+.rgbMax .camTitle{flex:none}
+.rgbMax .expand{color:var(--teal);background:#e6f5f3;padding-inline:9px}
+@media(min-width:721px) and (min-height:800px){
+ .rgbMax .motion{padding-top:clamp(12px,2vh,24px)}
+ .rgbMax .axis button{min-height:clamp(40px,5vh,60px)}
+ .rgbMax .axis{grid-template-columns:34px 1fr 60px 60px}
+ .rgbMax .axis output{font-size:21px}
+ .rgbMax #hand{gap:16px}
+ .rgbMax #grip{padding-top:15px}
+ .rgbMax #grip button,.rgbMax #grip select{min-height:40px}
+}
+@media(max-width:720px){
+ .rgbMax main{grid-template-columns:1fr;grid-template-rows:minmax(155px,1fr) auto;gap:7px;padding:7px}
+ .rgbMax #hand{grid-area:2/1}
+ .rgbMax .camTitle{height:34px;gap:6px}
+ .rgbMax #cameras{min-height:155px}
+}
+@media(max-width:380px){
+ .motion .hint,.rgbMax .idx{display:none}
+ .axis{grid-template-columns:24px 1fr 43px 43px;gap:4px}
+ #grip .row{gap:4px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#073e4a"/><path d="m8 13 12 7 12-7M8 21l12 7 12-7" stroke="#64e3d0" stroke-width="3.4" fill="none" stroke-linejoin="round"/></svg><span>SKYDIVE</span></div>
+<h1>G2 右臂示教台</h1><div class="grow"></div><span id="ip"></span>
+<span id="net" class="stat">连接中</span><span id="safetyText" class="stat">急停未知</span>
+<span id="teaching" data-level="warn">示教准备中</span>
+</header>
+<main>
+<section class="panel" id="viz">
+<div id="scene">
+<canvas id="canvas" aria-label="G2 与料架三维模型"></canvas>
+<div class="tools">
+<div class="tabs" id="views"><button aria-pressed="true">全景</button><button>右手</button><button>侧视</button><button>俯视</button><button>料架</button><button title="右手 OmniPicker 特写">夹爪</button></div>
+<div class="grow"></div>
+<button id="placement" title="设置料架示意位置">料架位置</button>
+<button class="mini expand" title="全屏模型" aria-label="全屏模型"></button>
+</div>
+<div id="legend"><span><i style="background:#00897e"></i>右臂</span><span><i style="background:#155aac"></i>料架 · 未标定</span><span><i style="background:#d78321"></i>右法兰</span></div>
+<div id="modelMsg">加载 URDF…</div></div>
+<div id="joints"></div>
+</section>
+<section class="panel" id="hand">
+<div class="title"><h2><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>右手末端 <span class="tag">法兰 tool0</span></h2><span id="live" class="stat">等待反馈</span></div>
+<div id="axes">
+<section class="motion" aria-label="平移">
+<div class="row"><h3>平移</h3><span class="hint">沿基座轴</span><label>步长<select id="stepMove" aria-label="平移步长"></select></label></div>
+<div class="axisRows" id="moveAxes"></div>
+</section>
+<section class="motion" aria-label="旋转">
+<div class="row"><h3>旋转</h3><span class="hint" title="绕基座轴点动，姿态显示为 ZYX 欧拉角">绕基座轴 · ZYX 欧拉角</span><label>步长<select id="stepTurn" aria-label="旋转步长"></select></label></div>
+<div class="axisRows" id="turnAxes"></div>
+</section>
+</div>
+<div id="grip"><div class="row"><h2>右夹爪 <span class="hint">实际开度</span></h2><output id="opening">—</output></div>
+<progress id="meter" max="1" value="0"></progress>
+<div class="row"><button data-grip="1">张开</button><button data-grip="0">闭合</button><select id="percent" aria-label="夹爪目标开度"></select><button data-grip="custom">设置</button></div></div>
+<div id="notice" role="status">正在核对机器人状态</div>
+<button id="verify" hidden disabled>核实上次动作</button>
+</section>
+<section id="cameras" aria-label="只读相机预览"></section>
+</main>
+<dialog id="recovery"><h2>上次动作结果未知</h2>
+<p>请在现场确认机器人已停止，且没有待执行的动作。确认后恢复点动，不会重发上次指令。</p>
+<div class="row"><button id="cancelVerify">取消</button><button id="verified" class="solid" disabled>已核实停止</button></div></dialog>
+<dialog id="rackForm"><form method="dialog"><h2>料架位置 · 仅调整显示</h2><p>相对 G2 基座，原点在前梁中点正下方。未标定，不用于生成运动指令。</p>
+<label class="row">X 前方（mm）<input required type="number" id="rackX" min="-3000" max="3000" value="850"></label>
+<label class="row">Y 左侧（mm）<input required type="number" id="rackY" min="-3000" max="3000" value="0"></label>
+<label class="row">Z 高度（mm）<input required type="number" id="rackZ" min="-1000" max="2000" value="0"></label>
+<label class="row">绕 Z 偏航（°）<input required type="number" id="rackA" min="-360" max="360" value="-90"></label>
+<div class="row"><button type="reset">恢复默认</button><button type="button" id="cancelRack">取消</button><button class="solid" value="apply">应用</button></div>
+</form></dialog>
+<script id="rackXML" type="application/xml"><?xml version='1.0' encoding='utf-8'?>
+<robot name="scene">
+  <material name="blue">
+    <color rgba="0.070588 0.247059 0.47451 1" />
+  </material>
+  <material name="black">
+    <color rgba="0.031373 0.043137 0.054902 1" />
+  </material>
+  <material name="white">
+    <color rgba="0.980392 0.980392 0.980392 1" />
+  </material>
+  <material name="aluminium">
+    <color rgba="0.901961 0.913725 0.933333 1" />
+  </material>
+  <material name="edge">
+    <color rgba="0.72549 0.764706 0.811765 1" />
+  </material>
+  <link name="rack">
+    <inertial>
+      <mass value="0" />
+      <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="L_rear_post_visual">
+      <origin xyz="-0.475 0.585 0.5625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 1.125" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_rear_post_collision">
+      <origin xyz="-0.475 0.585 0.5625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 1.125" />
+      </geometry>
+    </collision>
+    <visual name="L_front_leg_visual">
+      <origin xyz="-0.475 0.11 0.3925" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.785" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_front_leg_collision">
+      <origin xyz="-0.475 0.11 0.3925" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.785" />
+      </geometry>
+    </collision>
+    <visual name="L_overhang_visual">
+      <origin xyz="-0.475 0.015 0.955" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.28" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_overhang_collision">
+      <origin xyz="-0.475 0.015 0.955" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.28" />
+      </geometry>
+    </collision>
+    <visual name="L_base_visual">
+      <origin xyz="-0.475 0.3475 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.445 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_base_collision">
+      <origin xyz="-0.475 0.3475 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.445 0.03" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_side_visual">
+      <origin xyz="-0.475 0.285 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_side_collision">
+      <origin xyz="-0.475 0.285 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_return_visual">
+      <origin xyz="-0.3425 0.015 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_return_collision">
+      <origin xyz="-0.3425 0.015 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_rail_visual">
+      <origin xyz="-0.24 0.3 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_rail_collision">
+      <origin xyz="-0.24 0.3 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_00_visual">
+      <origin xyz="-0.227 0.03 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_00_collision">
+      <origin xyz="-0.227 0.03 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_00_visual">
+      <origin xyz="-0.227 0.03 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_00_collision">
+      <origin xyz="-0.227 0.03 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_01_visual">
+      <origin xyz="-0.227 0.075 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_01_collision">
+      <origin xyz="-0.227 0.075 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_01_visual">
+      <origin xyz="-0.227 0.075 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_01_collision">
+      <origin xyz="-0.227 0.075 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_02_visual">
+      <origin xyz="-0.227 0.12 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_02_collision">
+      <origin xyz="-0.227 0.12 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_02_visual">
+      <origin xyz="-0.227 0.12 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_02_collision">
+      <origin xyz="-0.227 0.12 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_03_visual">
+      <origin xyz="-0.227 0.165 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_03_collision">
+      <origin xyz="-0.227 0.165 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_03_visual">
+      <origin xyz="-0.227 0.165 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_03_collision">
+      <origin xyz="-0.227 0.165 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_04_visual">
+      <origin xyz="-0.227 0.21 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_04_collision">
+      <origin xyz="-0.227 0.21 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_04_visual">
+      <origin xyz="-0.227 0.21 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_04_collision">
+      <origin xyz="-0.227 0.21 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_05_visual">
+      <origin xyz="-0.227 0.255 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_05_collision">
+      <origin xyz="-0.227 0.255 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_05_visual">
+      <origin xyz="-0.227 0.255 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_05_collision">
+      <origin xyz="-0.227 0.255 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_06_visual">
+      <origin xyz="-0.227 0.3 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_06_collision">
+      <origin xyz="-0.227 0.3 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_06_visual">
+      <origin xyz="-0.227 0.3 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_06_collision">
+      <origin xyz="-0.227 0.3 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_07_visual">
+      <origin xyz="-0.227 0.345 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_07_collision">
+      <origin xyz="-0.227 0.345 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_07_visual">
+      <origin xyz="-0.227 0.345 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_07_collision">
+      <origin xyz="-0.227 0.345 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_08_visual">
+      <origin xyz="-0.227 0.39 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_08_collision">
+      <origin xyz="-0.227 0.39 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_08_visual">
+      <origin xyz="-0.227 0.39 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_08_collision">
+      <origin xyz="-0.227 0.39 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_09_visual">
+      <origin xyz="-0.227 0.435 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_09_collision">
+      <origin xyz="-0.227 0.435 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_09_visual">
+      <origin xyz="-0.227 0.435 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_09_collision">
+      <origin xyz="-0.227 0.435 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_10_visual">
+      <origin xyz="-0.227 0.48 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_10_collision">
+      <origin xyz="-0.227 0.48 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_10_visual">
+      <origin xyz="-0.227 0.48 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_10_collision">
+      <origin xyz="-0.227 0.48 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_11_visual">
+      <origin xyz="-0.227 0.525 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_11_collision">
+      <origin xyz="-0.227 0.525 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_11_visual">
+      <origin xyz="-0.227 0.525 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_11_collision">
+      <origin xyz="-0.227 0.525 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tooth_12_visual">
+      <origin xyz="-0.227 0.57 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tooth_12_collision">
+      <origin xyz="-0.227 0.57 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_tip_12_visual">
+      <origin xyz="-0.227 0.57 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_tip_12_collision">
+      <origin xyz="-0.227 0.57 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_upper_lip_visual">
+      <origin xyz="-0.4885 0.3 1.135" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_upper_lip_collision">
+      <origin xyz="-0.4885 0.3 1.135" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_side_visual">
+      <origin xyz="-0.475 0.285 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_side_collision">
+      <origin xyz="-0.475 0.285 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_return_visual">
+      <origin xyz="-0.3425 0.015 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_return_collision">
+      <origin xyz="-0.3425 0.015 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_rail_visual">
+      <origin xyz="-0.24 0.3 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_rail_collision">
+      <origin xyz="-0.24 0.3 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_00_visual">
+      <origin xyz="-0.227 0.03 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_00_collision">
+      <origin xyz="-0.227 0.03 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_00_visual">
+      <origin xyz="-0.227 0.03 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_00_collision">
+      <origin xyz="-0.227 0.03 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_01_visual">
+      <origin xyz="-0.227 0.075 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_01_collision">
+      <origin xyz="-0.227 0.075 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_01_visual">
+      <origin xyz="-0.227 0.075 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_01_collision">
+      <origin xyz="-0.227 0.075 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_02_visual">
+      <origin xyz="-0.227 0.12 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_02_collision">
+      <origin xyz="-0.227 0.12 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_02_visual">
+      <origin xyz="-0.227 0.12 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_02_collision">
+      <origin xyz="-0.227 0.12 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_03_visual">
+      <origin xyz="-0.227 0.165 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_03_collision">
+      <origin xyz="-0.227 0.165 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_03_visual">
+      <origin xyz="-0.227 0.165 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_03_collision">
+      <origin xyz="-0.227 0.165 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_04_visual">
+      <origin xyz="-0.227 0.21 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_04_collision">
+      <origin xyz="-0.227 0.21 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_04_visual">
+      <origin xyz="-0.227 0.21 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_04_collision">
+      <origin xyz="-0.227 0.21 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_05_visual">
+      <origin xyz="-0.227 0.255 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_05_collision">
+      <origin xyz="-0.227 0.255 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_05_visual">
+      <origin xyz="-0.227 0.255 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_05_collision">
+      <origin xyz="-0.227 0.255 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_06_visual">
+      <origin xyz="-0.227 0.3 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_06_collision">
+      <origin xyz="-0.227 0.3 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_06_visual">
+      <origin xyz="-0.227 0.3 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_06_collision">
+      <origin xyz="-0.227 0.3 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_07_visual">
+      <origin xyz="-0.227 0.345 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_07_collision">
+      <origin xyz="-0.227 0.345 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_07_visual">
+      <origin xyz="-0.227 0.345 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_07_collision">
+      <origin xyz="-0.227 0.345 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_08_visual">
+      <origin xyz="-0.227 0.39 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_08_collision">
+      <origin xyz="-0.227 0.39 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_08_visual">
+      <origin xyz="-0.227 0.39 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_08_collision">
+      <origin xyz="-0.227 0.39 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_09_visual">
+      <origin xyz="-0.227 0.435 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_09_collision">
+      <origin xyz="-0.227 0.435 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_09_visual">
+      <origin xyz="-0.227 0.435 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_09_collision">
+      <origin xyz="-0.227 0.435 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_10_visual">
+      <origin xyz="-0.227 0.48 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_10_collision">
+      <origin xyz="-0.227 0.48 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_10_visual">
+      <origin xyz="-0.227 0.48 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_10_collision">
+      <origin xyz="-0.227 0.48 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_11_visual">
+      <origin xyz="-0.227 0.525 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_11_collision">
+      <origin xyz="-0.227 0.525 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_11_visual">
+      <origin xyz="-0.227 0.525 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_11_collision">
+      <origin xyz="-0.227 0.525 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tooth_12_visual">
+      <origin xyz="-0.227 0.57 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tooth_12_collision">
+      <origin xyz="-0.227 0.57 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_tip_12_visual">
+      <origin xyz="-0.227 0.57 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_tip_12_collision">
+      <origin xyz="-0.227 0.57 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="L_lower_lip_visual">
+      <origin xyz="-0.4885 0.3 0.825" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_lower_lip_collision">
+      <origin xyz="-0.4885 0.3 0.825" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+    </collision>
+    <visual name="L_rim_seat_visual">
+      <origin xyz="-0.475 0.3 1.12575" rpy="0 0 0" />
+      <geometry>
+        <box size="0.022 0.556 0.0015" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="L_rim_seat_collision">
+      <origin xyz="-0.475 0.3 1.12575" rpy="0 0 0" />
+      <geometry>
+        <box size="0.022 0.556 0.0015" />
+      </geometry>
+    </collision>
+    <visual name="R_rear_post_visual">
+      <origin xyz="0.475 0.585 0.5625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 1.125" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_rear_post_collision">
+      <origin xyz="0.475 0.585 0.5625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 1.125" />
+      </geometry>
+    </collision>
+    <visual name="R_front_leg_visual">
+      <origin xyz="0.475 0.11 0.3925" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.785" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_front_leg_collision">
+      <origin xyz="0.475 0.11 0.3925" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.785" />
+      </geometry>
+    </collision>
+    <visual name="R_overhang_visual">
+      <origin xyz="0.475 0.015 0.955" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.28" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_overhang_collision">
+      <origin xyz="0.475 0.015 0.955" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.03 0.28" />
+      </geometry>
+    </collision>
+    <visual name="R_base_visual">
+      <origin xyz="0.475 0.3475 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.445 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_base_collision">
+      <origin xyz="0.475 0.3475 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.445 0.03" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_side_visual">
+      <origin xyz="0.475 0.285 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_side_collision">
+      <origin xyz="0.475 0.285 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_return_visual">
+      <origin xyz="0.3425 0.015 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_return_collision">
+      <origin xyz="0.3425 0.015 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_rail_visual">
+      <origin xyz="0.24 0.3 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_rail_collision">
+      <origin xyz="0.24 0.3 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_00_visual">
+      <origin xyz="0.227 0.03 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_00_collision">
+      <origin xyz="0.227 0.03 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_00_visual">
+      <origin xyz="0.227 0.03 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_00_collision">
+      <origin xyz="0.227 0.03 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_01_visual">
+      <origin xyz="0.227 0.075 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_01_collision">
+      <origin xyz="0.227 0.075 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_01_visual">
+      <origin xyz="0.227 0.075 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_01_collision">
+      <origin xyz="0.227 0.075 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_02_visual">
+      <origin xyz="0.227 0.12 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_02_collision">
+      <origin xyz="0.227 0.12 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_02_visual">
+      <origin xyz="0.227 0.12 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_02_collision">
+      <origin xyz="0.227 0.12 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_03_visual">
+      <origin xyz="0.227 0.165 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_03_collision">
+      <origin xyz="0.227 0.165 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_03_visual">
+      <origin xyz="0.227 0.165 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_03_collision">
+      <origin xyz="0.227 0.165 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_04_visual">
+      <origin xyz="0.227 0.21 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_04_collision">
+      <origin xyz="0.227 0.21 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_04_visual">
+      <origin xyz="0.227 0.21 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_04_collision">
+      <origin xyz="0.227 0.21 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_05_visual">
+      <origin xyz="0.227 0.255 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_05_collision">
+      <origin xyz="0.227 0.255 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_05_visual">
+      <origin xyz="0.227 0.255 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_05_collision">
+      <origin xyz="0.227 0.255 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_06_visual">
+      <origin xyz="0.227 0.3 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_06_collision">
+      <origin xyz="0.227 0.3 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_06_visual">
+      <origin xyz="0.227 0.3 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_06_collision">
+      <origin xyz="0.227 0.3 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_07_visual">
+      <origin xyz="0.227 0.345 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_07_collision">
+      <origin xyz="0.227 0.345 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_07_visual">
+      <origin xyz="0.227 0.345 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_07_collision">
+      <origin xyz="0.227 0.345 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_08_visual">
+      <origin xyz="0.227 0.39 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_08_collision">
+      <origin xyz="0.227 0.39 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_08_visual">
+      <origin xyz="0.227 0.39 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_08_collision">
+      <origin xyz="0.227 0.39 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_09_visual">
+      <origin xyz="0.227 0.435 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_09_collision">
+      <origin xyz="0.227 0.435 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_09_visual">
+      <origin xyz="0.227 0.435 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_09_collision">
+      <origin xyz="0.227 0.435 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_10_visual">
+      <origin xyz="0.227 0.48 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_10_collision">
+      <origin xyz="0.227 0.48 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_10_visual">
+      <origin xyz="0.227 0.48 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_10_collision">
+      <origin xyz="0.227 0.48 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_11_visual">
+      <origin xyz="0.227 0.525 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_11_collision">
+      <origin xyz="0.227 0.525 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_11_visual">
+      <origin xyz="0.227 0.525 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_11_collision">
+      <origin xyz="0.227 0.525 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tooth_12_visual">
+      <origin xyz="0.227 0.57 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tooth_12_collision">
+      <origin xyz="0.227 0.57 1.131" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_tip_12_visual">
+      <origin xyz="0.227 0.57 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_tip_12_collision">
+      <origin xyz="0.227 0.57 1.137" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_upper_lip_visual">
+      <origin xyz="0.4885 0.3 1.135" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_upper_lip_collision">
+      <origin xyz="0.4885 0.3 1.135" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_side_visual">
+      <origin xyz="0.475 0.285 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_side_collision">
+      <origin xyz="0.475 0.285 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.57 0.03" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_return_visual">
+      <origin xyz="0.3425 0.015 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_return_collision">
+      <origin xyz="0.3425 0.015 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.235 0.03 0.03" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_rail_visual">
+      <origin xyz="0.24 0.3 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_rail_collision">
+      <origin xyz="0.24 0.3 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.03 0.54 0.03" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_00_visual">
+      <origin xyz="0.227 0.03 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_00_collision">
+      <origin xyz="0.227 0.03 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_00_visual">
+      <origin xyz="0.227 0.03 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_00_collision">
+      <origin xyz="0.227 0.03 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_01_visual">
+      <origin xyz="0.227 0.075 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_01_collision">
+      <origin xyz="0.227 0.075 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_01_visual">
+      <origin xyz="0.227 0.075 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_01_collision">
+      <origin xyz="0.227 0.075 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_02_visual">
+      <origin xyz="0.227 0.12 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_02_collision">
+      <origin xyz="0.227 0.12 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_02_visual">
+      <origin xyz="0.227 0.12 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_02_collision">
+      <origin xyz="0.227 0.12 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_03_visual">
+      <origin xyz="0.227 0.165 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_03_collision">
+      <origin xyz="0.227 0.165 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_03_visual">
+      <origin xyz="0.227 0.165 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_03_collision">
+      <origin xyz="0.227 0.165 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_04_visual">
+      <origin xyz="0.227 0.21 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_04_collision">
+      <origin xyz="0.227 0.21 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_04_visual">
+      <origin xyz="0.227 0.21 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_04_collision">
+      <origin xyz="0.227 0.21 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_05_visual">
+      <origin xyz="0.227 0.255 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_05_collision">
+      <origin xyz="0.227 0.255 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_05_visual">
+      <origin xyz="0.227 0.255 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_05_collision">
+      <origin xyz="0.227 0.255 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_06_visual">
+      <origin xyz="0.227 0.3 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_06_collision">
+      <origin xyz="0.227 0.3 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_06_visual">
+      <origin xyz="0.227 0.3 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_06_collision">
+      <origin xyz="0.227 0.3 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_07_visual">
+      <origin xyz="0.227 0.345 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_07_collision">
+      <origin xyz="0.227 0.345 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_07_visual">
+      <origin xyz="0.227 0.345 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_07_collision">
+      <origin xyz="0.227 0.345 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_08_visual">
+      <origin xyz="0.227 0.39 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_08_collision">
+      <origin xyz="0.227 0.39 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_08_visual">
+      <origin xyz="0.227 0.39 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_08_collision">
+      <origin xyz="0.227 0.39 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_09_visual">
+      <origin xyz="0.227 0.435 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_09_collision">
+      <origin xyz="0.227 0.435 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_09_visual">
+      <origin xyz="0.227 0.435 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_09_collision">
+      <origin xyz="0.227 0.435 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_10_visual">
+      <origin xyz="0.227 0.48 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_10_collision">
+      <origin xyz="0.227 0.48 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_10_visual">
+      <origin xyz="0.227 0.48 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_10_collision">
+      <origin xyz="0.227 0.48 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_11_visual">
+      <origin xyz="0.227 0.525 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_11_collision">
+      <origin xyz="0.227 0.525 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_11_visual">
+      <origin xyz="0.227 0.525 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_11_collision">
+      <origin xyz="0.227 0.525 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tooth_12_visual">
+      <origin xyz="0.227 0.57 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tooth_12_collision">
+      <origin xyz="0.227 0.57 0.821" rpy="0 0 0" />
+      <geometry>
+        <box size="0.004 0.019 0.012" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_tip_12_visual">
+      <origin xyz="0.227 0.57 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_tip_12_collision">
+      <origin xyz="0.227 0.57 0.827" rpy="0 1.570796326795 0" />
+      <geometry>
+        <cylinder radius="0.0095" length="0.0038" />
+      </geometry>
+    </collision>
+    <visual name="R_lower_lip_visual">
+      <origin xyz="0.4885 0.3 0.825" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_lower_lip_collision">
+      <origin xyz="0.4885 0.3 0.825" rpy="0 0 0" />
+      <geometry>
+        <box size="0.003 0.6 0.02" />
+      </geometry>
+    </collision>
+    <visual name="R_rim_seat_visual">
+      <origin xyz="0.475 0.3 1.12575" rpy="0 0 0" />
+      <geometry>
+        <box size="0.022 0.556 0.0015" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="R_rim_seat_collision">
+      <origin xyz="0.475 0.3 1.12575" rpy="0 0 0" />
+      <geometry>
+        <box size="0.022 0.556 0.0015" />
+      </geometry>
+    </collision>
+    <visual name="upper_back_visual">
+      <origin xyz="0 0.585 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="upper_back_collision">
+      <origin xyz="0 0.585 1.11" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+    </collision>
+    <visual name="upper_back_lip_visual">
+      <origin xyz="0 0.5985 1.135" rpy="0 0 0" />
+      <geometry>
+        <box size="0.974 0.003 0.02" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="upper_back_lip_collision">
+      <origin xyz="0 0.5985 1.135" rpy="0 0 0" />
+      <geometry>
+        <box size="0.974 0.003 0.02" />
+      </geometry>
+    </collision>
+    <visual name="lower_back_visual">
+      <origin xyz="0 0.585 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="lower_back_collision">
+      <origin xyz="0 0.585 0.8" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+    </collision>
+    <visual name="lower_back_lip_visual">
+      <origin xyz="0 0.5985 0.825" rpy="0 0 0" />
+      <geometry>
+        <box size="0.974 0.003 0.02" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="lower_back_lip_collision">
+      <origin xyz="0 0.5985 0.825" rpy="0 0 0" />
+      <geometry>
+        <box size="0.974 0.003 0.02" />
+      </geometry>
+    </collision>
+    <visual name="base_front_visual">
+      <origin xyz="0 0.19 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="base_front_collision">
+      <origin xyz="0 0.19 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+    </collision>
+    <visual name="base_rear_visual">
+      <origin xyz="0 0.585 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+      <material name="blue" />
+    </visual>
+    <collision name="base_rear_collision">
+      <origin xyz="0 0.585 0.152" rpy="0 0 0" />
+      <geometry>
+        <box size="0.92 0.03 0.03" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="tag_12">
+    <inertial>
+      <mass value="0" />
+      <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="tag_12_backing_visual">
+      <origin xyz="0 0.00085 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.0013 0.12" />
+      </geometry>
+      <material name="white" />
+    </visual>
+    <collision name="tag_12_backing_collision">
+      <origin xyz="0 0.00085 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.0013 0.12" />
+      </geometry>
+    </collision>
+    <visual name="tag_12_0_0_visual">
+      <origin xyz="0 0.0001 0.04375" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_1_0_visual">
+      <origin xyz="-0.0375 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_1_3_visual">
+      <origin xyz="0.01875 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0625 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_2_0_visual">
+      <origin xyz="-0.04375 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_2_4_visual">
+      <origin xyz="0.00625 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_2_6_visual">
+      <origin xyz="0.0375 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_3_0_visual">
+      <origin xyz="-0.03125 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0375 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_3_4_visual">
+      <origin xyz="0.0125 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_3_7_visual">
+      <origin xyz="0.04375 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_4_0_visual">
+      <origin xyz="-0.0375 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_4_3_visual">
+      <origin xyz="0 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_4_7_visual">
+      <origin xyz="0.04375 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_5_0_visual">
+      <origin xyz="-0.03125 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0375 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_5_4_visual">
+      <origin xyz="0.00625 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_5_6_visual">
+      <origin xyz="0.0375 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_6_0_visual">
+      <origin xyz="-0.0375 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_6_4_visual">
+      <origin xyz="0.00625 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_6_6_visual">
+      <origin xyz="0.0375 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_12_7_0_visual">
+      <origin xyz="0 0.0001 -0.04375" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+  </link>
+  <joint name="mount_tag_12" type="fixed">
+    <parent link="rack" />
+    <child link="tag_12" />
+    <origin xyz="-0.287 -0.0015 1.055" />
+  </joint>
+  <link name="tag_10">
+    <inertial>
+      <mass value="0" />
+      <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="tag_10_backing_visual">
+      <origin xyz="0 0.00085 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.0013 0.12" />
+      </geometry>
+      <material name="white" />
+    </visual>
+    <collision name="tag_10_backing_collision">
+      <origin xyz="0 0.00085 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.0013 0.12" />
+      </geometry>
+    </collision>
+    <visual name="tag_10_0_0_visual">
+      <origin xyz="0 0.0001 0.04375" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_1_0_visual">
+      <origin xyz="-0.03125 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0375 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_1_5_visual">
+      <origin xyz="0.01875 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_1_7_visual">
+      <origin xyz="0.04375 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_2_0_visual">
+      <origin xyz="-0.03125 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0375 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_2_7_visual">
+      <origin xyz="0.04375 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_3_0_visual">
+      <origin xyz="-0.04375 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_3_4_visual">
+      <origin xyz="0.00625 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_3_6_visual">
+      <origin xyz="0.0375 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_4_0_visual">
+      <origin xyz="-0.0375 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_4_3_visual">
+      <origin xyz="0.00625 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0375 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_4_7_visual">
+      <origin xyz="0.04375 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_5_0_visual">
+      <origin xyz="-0.04375 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_5_2_visual">
+      <origin xyz="-0.01875 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_5_6_visual">
+      <origin xyz="0.0375 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_6_0_visual">
+      <origin xyz="-0.025 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.05 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_6_6_visual">
+      <origin xyz="0.0375 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_10_7_0_visual">
+      <origin xyz="0 0.0001 -0.04375" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+  </link>
+  <joint name="mount_tag_10" type="fixed">
+    <parent link="rack" />
+    <child link="tag_10" />
+    <origin xyz="0.286 -0.0015 1.055" />
+  </joint>
+  <link name="tag_9">
+    <inertial>
+      <mass value="0" />
+      <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="tag_9_backing_visual">
+      <origin xyz="0 0.00085 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.0013 0.12" />
+      </geometry>
+      <material name="white" />
+    </visual>
+    <collision name="tag_9_backing_collision">
+      <origin xyz="0 0.00085 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.0013 0.12" />
+      </geometry>
+    </collision>
+    <visual name="tag_9_0_0_visual">
+      <origin xyz="0 0.0001 0.04375" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_1_0_visual">
+      <origin xyz="-0.03125 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0375 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_1_4_visual">
+      <origin xyz="0.0125 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_1_7_visual">
+      <origin xyz="0.04375 0.0001 0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_2_0_visual">
+      <origin xyz="-0.04375 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_2_2_visual">
+      <origin xyz="-0.0125 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_2_5_visual">
+      <origin xyz="0.01875 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_2_7_visual">
+      <origin xyz="0.04375 0.0001 0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_3_0_visual">
+      <origin xyz="-0.04375 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_3_2_visual">
+      <origin xyz="-0.01875 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_3_4_visual">
+      <origin xyz="0.00625 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_3_7_visual">
+      <origin xyz="0.04375 0.0001 0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_4_0_visual">
+      <origin xyz="-0.0375 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_4_3_visual">
+      <origin xyz="0.01875 0.0001 -0.00625" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0625 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_5_0_visual">
+      <origin xyz="-0.0375 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_5_3_visual">
+      <origin xyz="0.00625 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0375 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_5_7_visual">
+      <origin xyz="0.04375 0.0001 -0.01875" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_6_0_visual">
+      <origin xyz="-0.04375 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0125 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_6_3_visual">
+      <origin xyz="0 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_6_6_visual">
+      <origin xyz="0.0375 0.0001 -0.03125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.025 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+    <visual name="tag_9_7_0_visual">
+      <origin xyz="0 0.0001 -0.04375" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.0002 0.0125" />
+      </geometry>
+      <material name="black" />
+    </visual>
+  </link>
+  <joint name="mount_tag_9" type="fixed">
+    <parent link="rack" />
+    <child link="tag_9" />
+    <origin xyz="0.008 0.5685 1.058" />
+  </joint>
+  <link name="strip">
+    <inertial>
+      <mass value="0.179928" />
+      <inertia ixx="6.237504e-06" iyy="0.010404411570000001" izz="0.010410169266" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="strip_visual">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.833 0.02 0.004" />
+      </geometry>
+      <material name="aluminium" />
+    </visual>
+    <collision name="strip_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.833 0.02 0.004" />
+      </geometry>
+    </collision>
+    <visual name="ridge_-1_visual">
+      <origin xyz="0 -0.006 0.00214" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8322 0.0013 0.00028" />
+      </geometry>
+      <material name="edge" />
+    </visual>
+    <visual name="ridge_1_visual">
+      <origin xyz="0 0.006 0.00214" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8322 0.0013 0.00028" />
+      </geometry>
+      <material name="edge" />
+    </visual>
+  </link>
+  <joint name="mount_strip" type="fixed">
+    <parent link="rack" />
+    <child link="strip" />
+    <origin xyz="0.007 0.0525 1.127" />
+  </joint>
+</robot></script>
+
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import URDFLoader from './libs/urdf-loader.js';
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+const now=()=>performance.now(), finite=Number.isFinite;
+const token=()=>Date.now()+'-'+Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+const vector=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(finite);
+const rNames=Array.from({length:7},(_,i)=>'idx6'+(i+1)+'_arm_r_joint'+(i+1));
+const bodyNames=Array.from({length:5},(_,i)=>'idx0'+(i+1)+'_body_joint'+(i+1));
+const fullIcon='<svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>';
+const ns='/humanoid/', host=location.hostname;
+$('ip').textContent=host;
+$('joints').innerHTML=rNames.map((_,i)=>'<div class="joint">J'+(i+1)+'<b>—</b></div>').join('');
+const jointCells=all('.joint b');
+const stat=(el,msg,level='')=>{el.textContent=msg;el.dataset.level=level};
+const say=(msg,level='')=>stat($('notice'),msg,level);
+const camDefs=[['kHeadColor','头部 RGB'],['kHeadDepth','头部深度'],['kHandRightColor','右手腕']];
+const cams=camDefs.map(([key,title],i)=>{
+ const el=document.createElement('article');
+ el.className='panel cam';
+ if(i===0)el.id='headRGB';
+ el.innerHTML='<div class="camTitle"><b class="idx">0'+(i+1)+'</b><h2>'+title+'</h2><span class="stat">等待连接</span><button class="pause" aria-label="暂停'+title+'">暂停</button><button class="expand" aria-label="全屏'+title+'" title="全屏预览"></button></div><div class="screen"><div class="empty"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg><span>等待读取画面</span></div><img hidden alt="'+title+'"><em>'+(i===1?'伪彩预览 · 无距离值':'缓存预览')+'</em></div>';
+ $('cameras').append(el);
+ const cam={key,el,img:el.querySelector('img'),label:el.querySelector('.stat'),empty:el.querySelector('.empty span'),last:0,changed:0,pause:false,due:0,id:null};
+ const btn=el.querySelector('.pause');
+ btn.onclick=()=>{cam.pause=!cam.pause;cam.id=null;cam.due=0;btn.textContent=cam.pause?'恢复':'暂停';btn.setAttribute('aria-label',btn.textContent+title);if(cam.pause)clearCam(cam,'预览已暂停')};
+ return cam;
+});
+const root=document.documentElement,rgbButton=$('headRGB').querySelector('.expand');
+let previousScroll=0;
+function rgbLayout(on){
+ if(on)previousScroll=window.scrollY;
+ root.classList.toggle('rgbMax',on);
+ rgbButton.innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></svg>还原':fullIcon;
+ rgbButton.title=on?'退出最大化':'最大化并保留右手控制';
+ rgbButton.setAttribute('aria-label',on?'还原头部 RGB':'最大化头部 RGB');
+ window.scrollTo(0,on?0:previousScroll);
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(root.classList.contains('rgbMax')&&document.fullscreenElement!==root)rgbLayout(false);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.fullscreenElement&&root.classList.contains('rgbMax')&&!document.querySelector('dialog[open]'))rgbLayout(false);
+});
+for(const btn of all('.expand')){
+ btn.innerHTML=fullIcon;
+ btn.onclick=async()=>{try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(btn===rgbButton){
+   if(root.classList.contains('rgbMax')){rgbLayout(false);return}
+   rgbLayout(true);
+   // A browser that disallows fullscreen still supports the in-page layout.
+   if(document.fullscreenEnabled)await root.requestFullscreen().catch(()=>{});
+  }else await btn.closest('.cam,#scene').requestFullscreen();
+ }catch{say('浏览器未允许全屏','warn')}};
+}
+rgbButton.title='最大化并保留右手控制';
+rgbButton.setAttribute('aria-label','最大化头部 RGB');
+function clearCam(cam,text){
+ cam.id=null;cam.last=0;cam.changed=0;cam.img.hidden=true;cam.img.removeAttribute('src');cam.empty.textContent=text;
+ stat(cam.label,text,cam.pause?'':'warn');
+}
+function receiveImage(d){
+ const cam=cams.find(o=>o.id&&o.id===d.time);
+ if(!cam||cam.pause||d.cmd!=='get_image')return;
+ cam.id=null;cam.due=now()+550;
+ if(!d.success||typeof d.result!=='string'||!d.result.startsWith('/9j/')){
+  cam.due=now()+2000;clearCam(cam,'未取得 JPEG');return;
+ }
+ const url='data:image/jpeg;base64,'+d.result;
+ if(cam.img.getAttribute('src')!==url){cam.changed=now();cam.img.src=url}
+ cam.last=now();cam.img.hidden=false;
+ cam.img.onerror=()=>clearCam(cam,'图像解码失败');
+}
+function cameraLoop(){
+ if(!ready||!connected||document.hidden)return;
+ for(const cam of cams){
+  if(cam.pause)continue;
+  if(cam.id&&now()-cam.sent>6500){clearCam(cam,'取图超时');cam.due=now()+1000}
+  if(cam.last){
+   const stale=now()-cam.last>3000,unchanged=now()-cam.changed>5000;
+   stat(cam.label,stale?'接收过期':unchanged?'画面未变':'接收 '+((now()-cam.last)/1000).toFixed(1)+' s',stale||unchanged?'warn':'ok');
+   cam.img.style.opacity=stale?'.45':'1';
+  }
+  if(cam.id||now()<cam.due)continue;
+  if(!cam.last)stat(cam.label,'读取中');
+  cam.id=token();cam.sent=now();
+  if(!send('camera/request/',{cmd:'get_image',camera:cam.key,time:cam.id})){
+   clearCam(cam,'取图失败');cam.due=now()+2000;
+  }
+ }
+}
+let client,connected=false,ready=false,halt=null,toolOK=false,toolQuery='',busy=null,connectionId=0;
+let pose=null,opening=null,joints=null,poseAt=-Infinity,gripAt=-Infinity,jointAt=-Infinity;
+let modelUpdate=()=>{};
+const gripJoints={left:"idx31_gripper_l_inner_joint1",right:"idx71_gripper_r_inner_joint1"},gripAngles={};
+let uncertain=sessionStorage.getItem('g2-unverified')==='yes';
+document.addEventListener('keydown',e=>{if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()});
+let pendingReason=uncertain?'上次动作结果未知':'',resultUntil=0,rejectedUntil=0;
+function statusReason(){
+ if(halt===true)return '软急停已生效';
+ if(!connected||!ready||!client?.isConnected())return '等待 MQTT 连接';
+ if(halt!==false)return '等待急停状态';
+ if(!toolOK)return '等待法兰 tool0 校验';
+ if(document.hidden)return '页面已转入后台';
+ const t=now();
+ if(t-poseAt>=1500||!pose)return '等待最新末端反馈';
+ if(t-jointAt>=1500)return '等待最新关节反馈';
+ if(t-gripAt>=1500)return '等待最新夹爪反馈';
+ return '';
+}
+function blockReason(){
+ return statusReason()||(uncertain?pendingReason+' · 请现场核实':busy?'上一条动作尚未完成':
+  document.querySelector('dialog[open]')?'请先关闭对话框':'');
+}
+function rejectClick(reason){
+ rejectedUntil=now()+1800;
+ say('本次未发送 · '+reason,uncertain||halt===true?'bad':'warn');
+}
+function markUncertain(message){
+ rejectedUntil=0;uncertain=true;pendingReason=message;busy=null;
+ sessionStorage.setItem('g2-unverified','yes');
+ refresh();
+}
+function refresh(){
+ const ok=!statusReason(),fine=now()-Math.min(poseAt,jointAt,gripAt)<1500;
+ if(busy&&!ok)return markUncertain('状态中断，动作结果未知');
+ if(busy&&now()>busy.until)return markUncertain('回报或到位验证超时');
+ if(!ok&&$('recovery').open)$('recovery').close();
+ const reason=blockReason();
+ $('verify').hidden=!uncertain;
+ $('verify').disabled=!ok;
+ $('verified').disabled=!ok||!uncertain;
+ const mode=!reason?'实机示教 · 单步':uncertain?'动作待核实':busy?'执行中':'等待就绪';
+ if($('teaching').textContent!==mode)stat($('teaching'),mode,!reason?'ok':uncertain?'bad':'warn');
+ if(!busy){
+  if(reason)resultUntil=0;
+  if(now()>=rejectedUntil&&(reason||now()>=resultUntil)){
+   const text=reason||'点击即发送实机指令 · 请确认运动范围内无人';
+   if($('notice').textContent!==text)say(text,uncertain||halt===true?'bad':reason?'warn':'');
+  }
+ }
+ stat($('live'),fine?'反馈正常':'反馈过期',fine?'ok':'warn');
+ if(!fine&&!pose)stat($('live'),'等待反馈','warn');
+ stat($('safetyText'),halt===true?'已软急停':halt===false?'软急停未按下':'急停未知',halt===true?'bad':halt===false?'ok':'warn');
+ if(now()-poseAt>=1500)for(const o of all('#axes output'))o.textContent='—';
+ if(now()-jointAt>=1500)jointCells.forEach(cell=>cell.textContent='—');
+ if(now()-gripAt>=1500){$('opening').textContent='—';$('meter').value=0}
+}
+function axisUI(rotation){
+ const rows=$(rotation?'turnAxes':'moveAxes'),step=$(rotation?'stepTurn':'stepMove');
+ for(const n of rotation?[0.5,1,2,5]:[1,2,5,10]){
+  step.add(new Option(n+(rotation?' °':' mm'),n,false,n===(rotation?1:2)));
+ }
+ for(let i=0;i<3;i++){
+  const row=document.createElement('div'),label=(rotation?'R':'')+'XYZ'[i];
+  row.className='axis';
+  row.innerHTML='<b>'+label+'</b><div><output>—</output><small>'+(rotation?'°':'mm')+'</small></div>';
+  for(const sign of [-1,1]){
+   const b=document.createElement('button');b.textContent=sign<0?'−':'+';
+   b.setAttribute('aria-label',label+(sign<0?' 减小':' 增加'));
+   b.onclick=()=>jog(i,sign,rotation,Number(step.value));row.append(b);
+  }
+  rows.append(row);
+ }
+}
+function drawPose(){
+ if(!pose||now()-poseAt>=1500)return;
+ const euler=new T.Euler().setFromQuaternion(pose.q,'ZYX');
+ all('#moveAxes output').forEach((el,i)=>el.textContent=(pose.p[i]*1000).toFixed(1));
+ all('#turnAxes output').forEach((el,i)=>el.textContent=T.MathUtils.radToDeg(euler['xyz'[i]]).toFixed(2));
+}
+for(let n=10;n<100;n+=10)$('percent').add(new Option(n+'%',n/100,false,n===50));
+function send(topic,data){
+ if(!connected||!client?.isConnected())return false;
+ try{const msg=new Paho.Message(JSON.stringify(data));msg.destinationName=ns+topic;msg.qos=0;msg.retained=false;client.send(msg);return true}
+ catch(e){console.warn('MQTT 发送失败',e);return false}
+}
+$('verify').onclick=()=>{
+ if(uncertain&&!statusReason()&&!busy){$('recovery').showModal();$('cancelVerify').focus()}
+};
+$('cancelVerify').onclick=()=>$('recovery').close();
+$('verified').onclick=()=>{
+ if(!$('recovery').open||!uncertain||statusReason()||busy)return;
+ rejectedUntil=0;uncertain=false;pendingReason='';sessionStorage.removeItem('g2-unverified');
+ $('recovery').close();refresh();
+};
+function issue(path,body,label,goal){
+ const stopped=blockReason();
+ if(stopped)return rejectClick(stopped);
+ rejectedUntil=0;
+ const time=token();
+ busy={time,cmd:body.cmd,goal,label,until:now()+12000,ack:0};
+ sessionStorage.setItem('g2-unverified','yes');
+ say(label+' · 等待回报','warn');refresh();
+ if(!send(path,{...body,time}))markUncertain('发送异常');
+}
+function jog(i,sign,rotation,step){
+ const n=step*sign;
+ const offset=[0,0,0],turn=[0,0,0];
+ if(!pose)return rejectClick(blockReason()||'等待末端反馈');
+ if(!finite(n)||!n||Math.abs(n)>(rotation?5:10))return rejectClick('步长无效');
+ if(rotation)turn[i]=n;else offset[i]=n/1000;
+ const delta=new T.Quaternion().setFromEuler(new T.Euler(...turn.map(T.MathUtils.degToRad),'ZYX'));
+ const goal={p:pose.p.map((v,k)=>v+offset[k]),q:delta.multiply(pose.q),linear:!rotation,amount:Math.abs(n)};
+ issue('tools/request',{cmd:'jog',side:'right',name:'tool0',offset,rotation:turn},
+  (rotation?'R':'')+'XYZ'[i]+' '+(n>0?'+':'')+n+(rotation?'°':' mm'),goal);
+}
+for(const b of all('[data-grip]'))b.onclick=()=>{
+ const value=Number(b.dataset.grip==='custom'?$('percent').value:b.dataset.grip);
+ if(!finite(value)||value<0||value>1)return rejectClick('夹爪开度无效');
+ issue('ee/request/',{cmd:'right_gripper',position:value},'右夹爪 '+Math.round(value*100)+'%',{opening:value});
+};
+function verifyArrival(){
+ if(!busy?.ack||now()>busy.until)return;
+ const g=busy.goal,grip='opening' in g;
+ if((grip?gripAt:poseAt)<=busy.ack)return;
+ if(grip){
+  if(Math.abs(opening-g.opening)>.075){say('开度未到目标，可能受阻 · 请核实','warn');return}
+ }else{
+  const mm=1000*Math.hypot(...pose.p.map((n,k)=>n-g.p[k]));
+  const deg=T.MathUtils.radToDeg(pose.q.angleTo(g.q));
+  if(mm>(g.linear?Math.min(2,g.amount*.6):2)||deg>(g.linear?1:Math.min(.7,g.amount*.6)))return;
+ }
+ rejectedUntil=0;resultUntil=now()+4000;
+ say(busy.label+(grip?' · 开度符合，夹持需另确认':' · 反馈符合目标'),'ok');
+ busy=null;sessionStorage.removeItem('g2-unverified');refresh();
+}
+function feedback(d){
+ if(d.joints&&[...rNames,...bodyNames].every(k=>finite(d.joints[k]))){
+  jointAt=now();joints=d.joints;
+  rNames.forEach((k,i)=>jointCells[i].textContent=T.MathUtils.radToDeg(joints[k]).toFixed(1)+'°');
+  modelUpdate(joints);
+ }
+ const f=d.right_ee;
+ if(f&&vector(f.position,3)&&vector(f.orientation,4)&&Math.abs(Math.hypot(...f.orientation)-1)<.01){
+  poseAt=now();pose={p:f.position,q:new T.Quaternion(...f.orientation).normalize()};drawPose();verifyArrival();
+ }
+ if(d.grippers){
+  for(const [side,key] of Object.entries(gripJoints)){
+   const g=d.grippers[side];
+   if(finite(g?.position))gripAngles[key]=Math.max(-Math.PI/4,Math.min(0,g.position));
+   else if(finite(g?.opening))gripAngles[key]=-.7*Math.max(0,Math.min(1,g.opening));
+  }
+  modelUpdate(gripAngles);
+ }
+ const o=d.grippers?.right?.opening;
+ if(finite(o)&&o>=0&&o<=1){
+  gripAt=now();opening=o;$('opening').textContent=(100*o).toFixed(1)+'%';$('meter').value=o;verifyArrival();
+ }
+}
+function route(msg){
+ let d;try{d=JSON.parse(msg.payloadString)}catch{return}
+ if(!d||typeof d!=='object')return;
+ const path=msg.destinationName.slice(ns.length);
+ if(path==='emergency/status'){
+  halt=d.pressed===true?true:(d.pressed===false&&d.success===true?false:null);
+  refresh();return;
+ }
+ if(msg.retained)return;
+ if(path==='status/data'){feedback(d);return}
+ if(path==='camera/response/'){receiveImage(d);return}
+ if(path==='tools/response'&&d.cmd==='list'&&d.time===toolQuery){
+  const t=d.items?.find(o=>o.name==='tool0'&&['both','right'].includes(o.side))?.value;
+  toolOK=d.success===true&&!!t&&['x','y','z','rx','ry','rz'].every(k=>t[k]===0);
+  refresh();
+  return;
+ }
+ if(!busy||now()>busy.until||busy.time!==d.time||busy.cmd!==d.cmd)return;
+ const grip=busy.cmd==='right_gripper';
+ if(grip&&path==='ee/response/'&&d.success===true)return;
+ if(grip?!(path==='done/'&&d.type==='ee'||path==='ee/response/'):path!=='tools/response')return;
+ if(d.success!==true){markUncertain(String(d.error||'服务拒绝').slice(0,58));return}
+ busy.ack=now();busy.until=now()+3500;say(busy.label+' · 正在核对新反馈');
+}
+function disconnect(message){
+ connected=false;ready=false;halt=null;toolOK=false;poseAt=jointAt=gripAt=-Infinity;
+ if(busy)markUncertain('连接中断');
+ stat($('net'),message,'bad');
+ cams.forEach(c=>clearCam(c,'未连接'));refresh();
+}
+function checkTool(){
+ toolQuery=token();send('tools/request',{cmd:'list',time:toolQuery});
+}
+function connect(){
+ const id=++connectionId;
+ let timer=null;
+ const retry=()=>{if(id!==connectionId||timer)return;disconnect('连接中断，等待重连');timer=setTimeout(connect,4000)};
+ client=new Paho.Client(host,1803,'sky_'+token().slice(-16));
+ client.onConnectionLost=retry;
+ client.onMessageArrived=m=>{if(id===connectionId)route(m)};
+ client.connect({useSSL:false,cleanSession:true,timeout:8,keepAliveInterval:10,onFailure:retry,onSuccess:()=>{
+  if(id!==connectionId)return;
+  connected=true;stat($('net'),'MQTT 在线','ok');
+  const topics=['status/data','emergency/status','tools/response','ee/response/','done/','camera/response/'];
+  let remaining=topics.length;
+  for(const name of topics)client.subscribe(ns+name,{qos:name==='emergency/status'?2:0,timeout:8,
+   onFailure:()=>{try{client.disconnect()}finally{retry()}},
+   onSuccess:r=>{
+    if(id!==connectionId||!connected)return;
+    if(r?.grantedQos?.[0]===128){client.disconnect();retry();return}
+    if(!--remaining){ready=true;refresh();checkTool();cameraLoop()}
+   }});
+ }});
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)cams.forEach(c=>clearCam(c,'页面已暂停'));
+ else{poseAt=gripAt=jointAt=-Infinity;toolOK=false;if(connected)checkTool()}
+ refresh();
+});
+window.addEventListener('pagehide',()=>{ready=false;refresh();connectionId++;if(client?.isConnected())client.disconnect()});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+axisUI(false);axisUI(true);refresh();setInterval(refresh,160);setInterval(cameraLoop,200);
+setInterval(()=>{if(connected&&ready&&!toolOK&&!document.hidden)checkTool()},6000);
+
+function renderModel(){
+ const canvas=$('canvas'),scene=new T.Scene();
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.6));
+ const camera=new T.OrthographicCamera(-2,2,1,-1,.04,60);
+ camera.up.set(0,0,1);
+ const controls=new OrbitControls(camera,canvas);
+ controls.minZoom=.3;controls.maxZoom=8;
+ const grid=new T.GridHelper(10,50,0x8ba4b9,0xadc1d2);
+ grid.rotation.x=Math.PI/2;grid.material.transparent=true;grid.material.opacity=.27;scene.add(grid);
+ scene.add(new T.HemisphereLight(0xffffff,0xa9bcd2,1.75));
+ for(const [pos,intensity] of [[[2,-3,5],2.05],[[-2,2,3],1.4],[[3,4,1],.5]]){
+  const light=new T.DirectionalLight(0xffffff,intensity);
+  light.position.set(...pos);scene.add(light);
+ }
+ let rendering=false;
+ function draw(){
+  if(rendering)return;
+  rendering=true;requestAnimationFrame(()=>{rendering=false;renderer.render(scene,camera)});
+ }
+ controls.addEventListener('change',draw);
+ const loader=new URDFLoader();
+ const rack=loader.parse($('rackXML').textContent.trim());
+ const rackColors={blue:0x155795,black:0x030505,white:0xffffff,aluminium:0xf5f6fa,edge:0x99acba};
+ rack.traverse(obj=>{
+  if(!obj.isMesh)return;
+  const name=obj.material.name;
+  obj.material=['white','black'].includes(name)?new T.MeshBasicMaterial({color:rackColors[name]}):
+   new T.MeshStandardMaterial({color:rackColors[name],roughness:.49,metalness:.21});
+ });
+ scene.add(rack);
+ function place(){
+  rack.position.set(...['rackX','rackY','rackZ'].map(id=>$(id).valueAsNumber/1000));
+  rack.rotation.z=T.MathUtils.degToRad($('rackA').valueAsNumber);draw();
+ }
+ place();
+ $('placement').onclick=()=>{$('rackForm').showModal();refresh()};
+ $('cancelRack').onclick=()=>$('rackForm').close('cancel');
+ $('rackForm').querySelector('form').onsubmit=e=>{e.preventDefault();place();if(view===4)preset(4);$('rackForm').close()};
+ $('rackForm').onclose=()=>{
+  ['rackX','rackY','rackZ'].forEach((id,i)=>$(id).value=Math.round(rack.position.toArray()[i]*1000));
+  $('rackA').value=Math.round(T.MathUtils.radToDeg(rack.rotation.z));
+ };
+ let robot,view=0,zoomExtent=2.27,zoomWidth=2.95;
+ const tip=new T.Mesh(new T.SphereGeometry(.009,24,16),new T.MeshBasicMaterial({color:0xff8a00}));
+ function size(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(w<2||h<2)return;
+  renderer.setSize(w,h,false);
+  const aspect=w/h,s=Math.max(zoomExtent,zoomWidth/aspect)/2;
+  Object.assign(camera,{left:-s*aspect,right:s*aspect,bottom:-s,top:s});
+  camera.updateProjectionMatrix();draw();
+ }
+ function preset(n){
+  view=n;
+  all('#views button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  const poseCenter=new T.Vector3(.61,0,.77);
+  if(n===1&&robot)tip.getWorldPosition(poseCenter);
+  if(n===3)poseCenter.z=.45;
+  if(n===4)poseCenter.copy(new T.Vector3(0,.22,1.02).applyQuaternion(rack.quaternion).add(rack.position));
+  const offset=new T.Vector3(...[[2.8,-5.8,2.3],[2.5,-4,1.7],[0,-6,.1],[0,-.001,6],[-4,-.8,1.4],[2.5,-4,1.7]][n]);
+  camera.zoom=1;
+  zoomExtent=[2.24,.86,2.1,1.7,.86,.24][n];zoomWidth=[2.94,1.6,2.4,2.65,1.48,.34][n];
+  if(n===4)offset.set(0,-4,1.6).applyQuaternion(rack.quaternion);
+  rack.visible=grid.visible=n!==5;
+  if(n===5&&robot){
+   const base=robot.links.gripper_r_base_link;
+   base.localToWorld(poseCenter.set(0,0,.073));
+   offset.set(4,-1.6,1.25).applyQuaternion(base.getWorldQuaternion(new T.Quaternion()));
+  }
+  if(robot)robot.visible=n!==4;
+  camera.position.copy(poseCenter).add(offset);controls.target.copy(poseCenter);
+  controls.update();size();
+ }
+ all('#views button').forEach((b,i)=>b.onclick=()=>preset(i));
+ new ResizeObserver(size).observe($('scene'));preset(0);
+ const stl=new STLLoader(),cache=new Map();
+ let count=0,total=0,failed=0;
+ const status=()=>{
+  if(count+failed<total){$('modelMsg').textContent='G2 网格 '+count+' / '+total;return}
+  if(failed){$('modelMsg').textContent=failed+' 个网格加载失败，请刷新';return}
+  if(!robot)return;
+  $('modelMsg').textContent='G2 · OmniPicker';
+  if(view===1||view===5)preset(view);
+  draw();
+ };
+ loader.loadMeshCb=(path,manager,done)=>{
+  const url='meshes/'+path.replace(/^\.\//,'').replace(/\.stl$/i,'.STL');
+  total++;
+  if(!cache.has(url))cache.set(url,stl.loadAsync(url));
+  cache.get(url).then(geom=>{
+   const mesh=new T.Mesh(geom);
+   done(mesh);
+   let link=mesh.parent;
+   while(link&&!link.isURDFLink)link=link.parent;
+   const name=link?.name||'';
+   const right=name.startsWith('arm_r_');
+   const wheel=name.includes('wheel');
+   const color=name.startsWith('gripper_')?(name.endsWith('link1')||name.endsWith('link3')?0x9aa8b4:name.endsWith('link4')?0x202b34:0x384656):right?(name.endsWith('7')?0x114d54:0x008b85):wheel||name==='head_link3'?0x21364b:
+    name.startsWith('arm_l_')?0xa7b9ca:name==='base_link'?0x768ca4:0xcdd8e1;
+   mesh.material=new T.MeshStandardMaterial({color,metalness:.23,roughness:.53});
+   count++;status();draw();
+  }).catch(err=>{console.error(url,err);failed++;status()});
+ };
+ fetch('meshes/model.urdf',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('URDF '+r.status);return r.text()}).then(xml=>{
+  robot=loader.parse(xml);
+  if(!total||!robot.links.arm_r_end_link||!rNames.every(k=>robot.joints[k]))throw Error('缺少右臂模型');
+  if(!Object.values(gripJoints).every(k=>robot.joints[k]?.mimicJoints.length===7))throw Error('缺少 OmniPicker 关节');
+  scene.add(robot);robot.visible=view!==4;
+  robot.links.arm_r_end_link.add(tip);
+  modelUpdate=angles=>{
+   let changed=false;
+   for(const [name,x] of Object.entries(angles)){
+    const j=robot.joints[name];
+    if(j&&finite(x)&&j.setJointValue(x))changed=true;
+   }
+   if(changed)draw();
+  };
+  if(joints)modelUpdate(joints);
+  modelUpdate(gripAngles);
+  status();draw();
+ }).catch(err=>{$('modelMsg').textContent='G2 模型失败 · '+err.message;console.error(err)});
+ canvas.addEventListener('webglcontextlost',()=>{$('modelMsg').textContent='三维显示中断，请刷新';refresh()});
+}
+try{renderModel()}catch(e){$('modelMsg').textContent='模型初始化失败 · '+e.message;console.error(e)}
+try{connect()}catch(e){disconnect('MQTT 初始化失败，请检查浏览器与网络');console.error(e)}
+</script>
+</body>
+</html>
